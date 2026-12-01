@@ -604,6 +604,17 @@ TEST_F(LogBackend_UT, filterCoredump_withSearch_match)
     EXPECT_EQ(result.size(), 1);
 }
 
+TEST_F(LogBackend_UT, filterAuth)
+{
+    QList<LOG_MSG_AUTH> input{{"2024-01-01 00:00:00", "host", "sshd", "Accepted password"},
+                              {"2024-01-02 00:00:00", "host2", "sudo", "command not found"}};
+    EXPECT_EQ(LogBackend::filterAuth("", input).size(), 2);
+    EXPECT_EQ(LogBackend::filterAuth("FINDME", input).size(), 0);
+    QList<LOG_MSG_AUTH> result = LogBackend::filterAuth("Accepted", input);
+    ASSERT_EQ(result.size(), 1);
+    EXPECT_EQ(result.at(0).processName, QString("sshd"));
+}
+
 /******************************* Singleton & Constructor *******************************/
 
 TEST_F(LogBackend_UT, instance_createsSingleton)
@@ -951,9 +962,11 @@ TEST_F(LogBackend_UT, clearAllFilter)
     b->m_currentSearchStr = "test";
     b->m_bootFilter.searchstr = "test";
     b->m_normalFilter.searchstr = "test";
+    b->m_authFilter.searchstr = "test";
     b->clearAllFilter();
     EXPECT_TRUE(b->m_currentSearchStr.isEmpty());
     EXPECT_TRUE(b->m_bootFilter.searchstr.isEmpty());
+    EXPECT_TRUE(b->m_authFilter.searchstr.isEmpty());
 }
 
 TEST_F(LogBackend_UT, clearAllDatalist)

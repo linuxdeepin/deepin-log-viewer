@@ -1472,10 +1472,12 @@ void LogAuthThread::handleAuth()
             // Convert ISO 8601 timestamp to local time display format "yyyy-MM-dd HH:mm:ss"
             QString isoTime = match.captured(1);
             QDateTime dateTime = QDateTime::fromString(isoTime, Qt::ISODate);
+            qint64 logTimestamp = -1;
             if (dateTime.isValid()) {
                 // Convert to local time for display
                 QDateTime localDateTime = dateTime.toLocalTime();
                 msg.dateTime = localDateTime.toString("yyyy-MM-dd HH:mm:ss");
+                logTimestamp = localDateTime.toMSecsSinceEpoch();
             } else {
                 // Fallback to original format if parsing fails
                 msg.dateTime = isoTime;
@@ -1484,12 +1486,8 @@ void LogAuthThread::handleAuth()
             msg.processName = match.captured(3).trimmed();
             msg.msg = match.captured(4).trimmed();
             
-            // Apply time filter
-            if (m_authFilters.timeFilterBegin > 0 || m_authFilters.timeFilterEnd > 0) {
-                // Parse ISO 8601 timestamp format: 2025-11-03T17:02:01.797084+08:00
-                QDateTime logTime = QDateTime::fromString(msg.dateTime, Qt::ISODate);
-                qint64 logTimestamp = logTime.toMSecsSinceEpoch();
-                
+            // Apply time filter, the range of AUTH_FILTERS is built from local time
+            if (logTimestamp >= 0 && (m_authFilters.timeFilterBegin > 0 || m_authFilters.timeFilterEnd > 0)) {
                 if (m_authFilters.timeFilterBegin > 0 && logTimestamp < m_authFilters.timeFilterBegin) {
                     continue;
                 }

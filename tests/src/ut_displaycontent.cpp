@@ -3739,6 +3739,30 @@ TEST(DisplayContent_createAuthTable_UT, DisplayContent_createAuthTable_UT_002)
     p->deleteLater();
 }
 
+// --- slot_searchResult Auth ---
+TEST(DisplayContent_slot_searchResult_Auth_UT, DisplayContent_slot_searchResult_Auth_UT_001)
+{
+    Stub stub;
+    stub.set(ADDR(JournalBootWork, getReplaceColorStr), stub_getReplaceColorStr_bootwork);
+    stub.set(ADDR(journalWork, getReplaceColorStr), stub_getReplaceColorStr_bootwork);
+    DisplayContent *p = new DisplayContent(nullptr);
+    EXPECT_NE(p, nullptr);
+    p->m_flag = Auth;
+    p->m_pLogBackend->authListOrigin = {{"2025-11-03 17:02:01", "host", "sshd", "Accepted password for user"},
+                                         {"2025-11-03 17:03:02", "host", "sudo", "command not found"}};
+
+    p->slot_searchResult("sshd");
+    EXPECT_EQ(p->m_pLogBackend->m_authFilter.searchstr, QString("sshd"));
+    ASSERT_EQ(p->m_pModel->rowCount(), 1);
+    EXPECT_EQ(p->m_pModel->item(0, 2)->text(), QString("sshd"));
+
+    // 清空搜索框后应回退到全部认证日志
+    p->slot_searchResult("");
+    EXPECT_TRUE(p->m_pLogBackend->m_authFilter.searchstr.isEmpty());
+    EXPECT_EQ(p->m_pModel->rowCount(), 2);
+    p->deleteLater();
+}
+
 // --- createCoredumpTable ---
 TEST(DisplayContent_createCoredumpTable_UT, DisplayContent_createCoredumpTable_UT_001)
 {
