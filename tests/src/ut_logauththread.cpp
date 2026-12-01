@@ -843,6 +843,40 @@ TEST_F(LogAuthThread_UT, handleAuth_UT_001)
     QFile::remove(tmpPath);
 }
 
+// Test handleAuth: time filter compares the parsed timestamp, not the display string
+TEST_F(LogAuthThread_UT, handleAuth_timeFilter_UT_001)
+{
+    Stub stub;
+    stub.set(ADDR(DLDBusHandler, readLog), stub_authReadLog);
+
+    QString tmpPath = "/tmp/test_auth_ut_time_filter_dlv.txt";
+    QFile tmpFile(tmpPath);
+    ASSERT_TRUE(tmpFile.open(QIODevice::WriteOnly));
+    tmpFile.write("test auth log");
+    tmpFile.close();
+
+    // 2025-11-03T17:02:01.797084+08:00, the exact millisecond boundary must match
+    qint64 target = QDateTime::fromString("2025-11-03T17:02:01.797084+08:00", Qt::ISODate).toMSecsSinceEpoch();
+    AUTH_FILTERS filter;
+    filter.timeFilterBegin = target;
+    filter.timeFilterEnd = target;
+    m_logAuthThread->setFileterParam(filter);
+
+    QList<LOG_MSG_AUTH> received;
+    QObject::connect(m_logAuthThread, &LogAuthThread::authData, [&received](int, QList<LOG_MSG_AUTH> list) {
+        received.append(list);
+    });
+
+    m_logAuthThread->m_canRun = true;
+    m_logAuthThread->m_FilePath = QStringList() << tmpPath;
+    m_logAuthThread->handleAuth();
+
+    ASSERT_EQ(received.size(), 1);
+    EXPECT_EQ(received.at(0).processName, QString("sshd"));
+
+    QFile::remove(tmpPath);
+}
+
 // Test handleAuth: file does not exist and path does not contain "txt" -> continue (skip)
 TEST_F(LogAuthThread_UT, handleAuth_UT_002)
 {

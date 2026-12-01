@@ -2907,6 +2907,15 @@ void DisplayContent::slot_searchResult(const QString &str)
         createCoredumpTable(m_pLogBackend->m_currentCoredumpList);
     }
     break;
+    case Auth: {
+        qCDebug(logApp) << "DisplayContent::slot_searchResult Auth";
+        m_pLogBackend->authList.clear();
+        m_pLogBackend->m_authFilter.searchstr = m_pLogBackend->m_currentSearchStr;
+        m_pLogBackend->authList = LogBackend::filterAuth(m_pLogBackend->m_currentSearchStr, m_pLogBackend->authListOrigin);
+        createAuthTableForm();
+        createAuthTable(m_pLogBackend->authList);
+    }
+    break;
     default:
         break;
     }

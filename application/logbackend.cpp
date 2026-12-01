@@ -1728,6 +1728,24 @@ QList<LOG_MSG_COREDUMP> LogBackend::filterCoredump(const QString &iSearchStr, co
     return rsList;
 }
 
+QList<LOG_MSG_AUTH> LogBackend::filterAuth(const QString &iSearchStr, const QList<LOG_MSG_AUTH> &iList)
+{
+    qCDebug(logApp) << "LogBackend::filterAuth called with iSearchStr:" << iSearchStr << "iList size:" << iList.size();
+    QList<LOG_MSG_AUTH> rsList;
+    if (iSearchStr.isEmpty()) {
+        qCDebug(logApp) << "FilterAuth: iSearchStr is empty, returning iList";
+        return iList;
+    }
+    for (int i = 0; i < iList.size(); i++) {
+        LOG_MSG_AUTH msg = iList.at(i);
+        if (msg.contains(iSearchStr)) {
+            rsList.append(msg);
+        }
+    }
+    qCDebug(logApp) << "FilterAuth: returning rsList with size:" << rsList.size();
+    return rsList;
+}
+
 bool LogBackend::parseData(const LOG_FLAG &flag, const QString &period, const QString &condition)
 {
     qCDebug(logApp) << "LogBackend::parseData called with flag:" << flag << "period:" << period << "condition:" << condition;
@@ -2259,6 +2277,7 @@ void LogBackend::clearAllFilter()
     m_normalFilter.clear();
     m_appFilter.clear();
     m_auditFilter.clear();
+    m_authFilter.clear();
 }
 
 /**
