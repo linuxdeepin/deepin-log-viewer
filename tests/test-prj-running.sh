@@ -1,4 +1,7 @@
 #!/bin/bash
+# SPDX-FileCopyrightText: 2020-2026 UnionTech Software Technology Co., Ltd.
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
 export builddir=build
 export reportdir=build-ut
 export scriptdir="$(cd "$(dirname "$0")" && pwd)"
