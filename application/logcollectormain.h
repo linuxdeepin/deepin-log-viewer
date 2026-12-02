@@ -94,6 +94,7 @@ private:
 
     QList<QAction *> m_refreshActions;
     QTimer *m_refreshTimer {nullptr};
+    bool m_autoRefreshEnabled {false};
     DSettings *m_settings {nullptr};
 
     DIconButton *m_refreshBtn {nullptr};
