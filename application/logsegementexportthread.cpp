@@ -4,9 +4,6 @@
 
 #include "logsegementexportthread.h"
 #include "utils.h"
-#include "xlsxwriter.h"
-#include "WordProcessingMerger.h"
-#include "WordProcessingCompiler.h"
 #include "dbusproxy/dldbushandler.h"
 
 #include <DApplication>
@@ -68,15 +65,15 @@ void LogSegementExportThread::setParameter(const QString &fileName, const QList<
     } else if (fileName.endsWith(".doc")) {
         qCDebug(logApp) << "Export mode set to DOC";
         m_runMode = Doc;
-        if (!m_pDocMerger) {
-            qCDebug(logApp) << "Initializing DOC merger";
+        if (!m_pDocWriter) {
+            qCDebug(logApp) << "Initializing DOC writer";
             initDoc();
         }
     } else if (fileName.endsWith(".xls")) {
         qCDebug(logApp) << "Export mode set to XLS";
         m_runMode = Xls;
-        if (!m_pWorkbook) {
-            qCDebug(logApp) << "Initializing XLS workbook";
+        if (!m_pXlsxWriter) {
+            qCDebug(logApp) << "Initializing XLS writer";
             initXls();
         }
     }
@@ -86,65 +83,27 @@ void LogSegementExportThread::setParameter(const QString &fileName, const QList<
 void LogSegementExportThread::initDoc()
 {
     qCDebug(logApp) << "Initializing DOC export";
-    QString tempdir = getDocTemplatePath();
-    if (tempdir.isEmpty()) {
-        qCWarning(logApp) << "DOC template path is empty, initialization failed";
-        return;
-    }
-
-    m_pDocMerger = &DocxFactory:: WordProcessingMerger::getInstance();
-    m_pDocMerger->load(tempdir.toStdString());
-    qCDebug(logApp) << "DOC template loaded from:" << tempdir;
+    m_pDocWriter = new DocxWriter;
+    m_pDocTable = m_pDocWriter->addTable(1, m_labels.count());
     //往表头中添加表头描述，表头为第一行，数据则在下面
     for (int col = 0; col < m_labels.count(); ++col) {
-        m_pDocMerger->setClipboardValue("tableRow", QString("column%1").arg(col + 1).toStdString(), m_labels.at(col).toStdString());
+        m_pDocTable->cell(0, col)->addText(m_labels.at(col));
     }
-    m_pDocMerger->paste("tableRow");
-    qCDebug(logApp) << "DOC headers initialized with" << m_labels.count() << "columns";
+    qCDebug(logApp) << "DOC writer initialized with" << m_labels.count() << "columns";
 }
 
 void LogSegementExportThread::initXls()
 {
     qCDebug(logApp) << "Initializing XLS export";
     m_currentXlsRow = 0;
-    m_pWorkbook = workbook_new(m_fileName.toStdString().c_str());
-    m_pWorksheet = workbook_add_worksheet(m_pWorkbook, nullptr);
-    lxw_format *format = workbook_add_format(m_pWorkbook);
-    format_set_bold(format);
+    m_pXlsxWriter = new XlsxWriter;
+    m_headerFormat.setFontBold(true);
     for (int col = 0; col < m_labels.count(); ++col) {
-        worksheet_write_string(m_pWorksheet, static_cast<lxw_row_t>(m_currentXlsRow), static_cast<lxw_col_t>(col), m_labels.at(col).toStdString().c_str(), format);
+        m_pXlsxWriter->write(1, col + 1, m_labels.at(col), m_headerFormat);
     }
-    ++m_currentXlsRow;
-    qCDebug(logApp) << "XLS workbook initialized with" << m_labels.count() << "columns";
+    m_currentXlsRow = 1;
+    qCDebug(logApp) << "XLS writer initialized with" << m_labels.count() << "columns";
 }
-
-QString LogSegementExportThread::getDocTemplatePath()
-{
-    qCDebug(logApp) << "Getting DOC template path for flag:" << m_flag;
-    QString tempdir("");
-    if (m_flag == KERN) {
-        tempdir = "/usr/share/deepin-log-viewer/DocxTemplate/4column.dfw";
-        qCDebug(logApp) << "Using KERN template path";
-    } else if (m_flag == Kwin) {
-        tempdir = "/usr/share/deepin-log-viewer/DocxTemplate/1column.dfw";
-        qCDebug(logApp) << "Using Kwin template path";
-    } else {
-        qCWarning(logApp) << "exportToDoc type is Wrong!";
-        return "";
-    }
-    if (!QFile(tempdir).exists()) {
-        qCWarning(logApp) << "export docx template is not exisits:" << tempdir;
-        return "";
-    }
-
-    qCDebug(logApp) << "DOC template path found:" << tempdir;
-    return tempdir;
-}
-
-/**
- * @brief LogSegementExportThread::isProcessing 返回当前线程获取数据逻辑启动停止控制的变量
- * @return 当前线程获取数据逻辑启动停止控制的变量
- */
 bool LogSegementExportThread::isProcessing()
 {
     qCDebug(logApp) << "Checking processing status, force stop:" << m_bForceStop;
@@ -356,12 +315,11 @@ bool LogSegementExportThread::exportHtml()
     qCDebug(logApp) << "HTML export completed successfully";
     return true;
 }
-
 bool LogSegementExportThread::exportToDoc()
 {
     qCDebug(logApp) << "Starting DOC export to file:" << m_fileName;
 
-    if (!m_pDocMerger)
+    if (!m_pDocWriter || !m_pDocTable)
         return false;
 
     for (int row = 0; row < m_logDataList.count(); ++row) {
@@ -372,15 +330,13 @@ bool LogSegementExportThread::exportToDoc()
         LOG_MSG_BASE message;
         message.fromJson(m_logDataList.at(row));
         //把数据填入表格单元格中
+        QStringList rowValues;
         if (m_flag == KERN) {
-            m_pDocMerger->setClipboardValue("tableRow", QString("column1").toStdString(), message.dateTime.toStdString());
-            m_pDocMerger->setClipboardValue("tableRow", QString("column2").toStdString(), message.hostName.toStdString());
-            m_pDocMerger->setClipboardValue("tableRow", QString("column3").toStdString(), message.daemonName.toStdString());
-            m_pDocMerger->setClipboardValue("tableRow", QString("column4").toStdString(), message.msg.toStdString());
+            rowValues << message.dateTime << message.hostName << message.daemonName << message.msg;
         } else if (m_flag == Kwin) {
-            m_pDocMerger->setClipboardValue("tableRow", QString("column1").toStdString(), message.msg.toStdString());
+            rowValues << message.msg;
         }
-        m_pDocMerger->paste("tableRow");
+        m_pDocTable->appendRow(rowValues);
     }
 
     qCDebug(logApp) << "DOC export completed successfully";
@@ -391,7 +347,7 @@ bool LogSegementExportThread::exportToXls()
 {
     qCDebug(logApp) << "Starting XLS export to file:" << m_fileName;
 
-    if (!m_pWorksheet)
+    if (!m_pXlsxWriter)
         return false;
 
     for (int row = 0; row < m_logDataList.count() ; ++row) {
@@ -403,12 +359,12 @@ bool LogSegementExportThread::exportToXls()
         int col = 0;
 
         if (m_flag == KERN) {
-            worksheet_write_string(m_pWorksheet, static_cast<lxw_row_t>(m_currentXlsRow), static_cast<lxw_col_t>(col++), message.dateTime.toStdString().c_str(), nullptr);
-            worksheet_write_string(m_pWorksheet, static_cast<lxw_row_t>(m_currentXlsRow), static_cast<lxw_col_t>(col++), message.hostName.toStdString().c_str(), nullptr);
-            worksheet_write_string(m_pWorksheet, static_cast<lxw_row_t>(m_currentXlsRow), static_cast<lxw_col_t>(col++), message.daemonName.toStdString().c_str(), nullptr);
-            worksheet_write_string(m_pWorksheet, static_cast<lxw_row_t>(m_currentXlsRow), static_cast<lxw_col_t>(col++), message.msg.toStdString().c_str(), nullptr);
+            m_pXlsxWriter->write(int(m_currentXlsRow) + 1, ++col, message.dateTime);
+            m_pXlsxWriter->write(int(m_currentXlsRow) + 1, ++col, message.hostName);
+            m_pXlsxWriter->write(int(m_currentXlsRow) + 1, ++col, message.daemonName);
+            m_pXlsxWriter->write(int(m_currentXlsRow) + 1, ++col, message.msg);
         } else if (m_flag == Kwin) {
-            worksheet_write_string(m_pWorksheet, static_cast<lxw_row_t>(m_currentXlsRow), static_cast<lxw_col_t>(col++), message.msg.toStdString().c_str(), nullptr);
+            m_pXlsxWriter->write(int(m_currentXlsRow) + 1, ++col, message.msg);
         }
 
         ++m_currentXlsRow;
@@ -432,27 +388,35 @@ void LogSegementExportThread::htmlEscapeCovert(QString &htmlMsg)
 void LogSegementExportThread::saveDoc()
 {
     qCDebug(logApp) << "Saving DOC export to file:" << m_fileName;
-    //保存，把拼好的xml写入文件中
-    QString fileNamex = m_fileName + "x";
-
-    QFile rsNameFile(m_fileName) ;
-    if (rsNameFile.exists()) {
-        rsNameFile.remove();
-    }
-    // initDoc() 提前返回时 m_pDocMerger 仍为空指针，直接调用 save 会崩溃
-    if (!m_pDocMerger) {
-        qCWarning(logApp) << "saveDoc: doc merger not initialized, skip saving";
+    // initDoc() 未执行时 m_pDocWriter 仍为空指针,直接保存会崩溃
+    if (!m_pDocWriter) {
+        qCWarning(logApp) << "saveDoc: doc writer not initialized, skip saving";
         return;
     }
-    m_pDocMerger->save(fileNamex.toStdString());
-    QFile(fileNamex).rename(m_fileName);
+    //保存，把拼好的xml写入文件中(QSaveFile 原子写,失败不留半截文件)
+    if (!m_pDocWriter->save(m_fileName)) {
+        qCWarning(logApp) << "saveDoc: doc save file failed";
+        emit sigResult(false);
+        emit sigError(QString("export error: save file failed"));
+        return;
+    }
+    delete m_pDocWriter;
+    m_pDocWriter = nullptr;
+    m_pDocTable = nullptr;
 }
 
 void LogSegementExportThread::closeXls()
 {
     qCDebug(logApp) << "Closing XLS export";
-    // workbook_new() 失败时返回空指针，直接 close 会崩溃
-    if (m_pWorkbook)
-        workbook_close(m_pWorkbook);
+    // initXls() 未执行时 m_pXlsxWriter 为空指针,直接保存会崩溃
+    if (m_pXlsxWriter) {
+        if (!m_pXlsxWriter->saveAs(m_fileName)) {
+            qCWarning(logApp) << "closeXls: xls save file failed";
+            emit sigResult(false);
+            emit sigError(QString("export error: save file failed"));
+        }
+        delete m_pXlsxWriter;
+        m_pXlsxWriter = nullptr;
+    }
     malloc_trim(0);
 }

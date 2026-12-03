@@ -18,13 +18,6 @@ _The **master** branch is current development branch, build dependencies may cha
 * libsystemd-dev
 * libicu-dev
 
-### Thridparty lib (source code)
-- [DocxFactory](https://github.com/DocxFactory/DocxFactory)
-- [libxlsxwriter](https://github.com/jmcnamara/libxlsxwriter)
-- [md5](http://openwall.info/wiki/people/solar/software/public-domain-source-code/md5)
-- [minizip](http://www.winimage.com/zLibDll/minizip.html)
-- [tmpfileplus](https://www.di-mgt.com.au/c_function_to_create_temp_file.html)
-
 ## Installation
 
 1. Make sure you have installed all dependencies.

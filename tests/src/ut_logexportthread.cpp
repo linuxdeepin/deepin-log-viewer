@@ -5,47 +5,22 @@
 #include "logexportthread.h"
 #include "structdef.h"
 #include "ut_stuballthread.h"
-#include "../../3rdparty/DocxFactory/include/DocxFactory/WordProcessingMerger/WordProcessingMerger.h"
 #include <stub.h>
 #include "../../application/qtcompat.h"
 
 #include <DApplication>
 #include <DStandardItem>
 
-#include <QDebug>
-#include <QIcon>
 #include <QFile>
+#include <QTemporaryDir>
+
+#include "storedzip_read_helper.h"
+
+#include <QDebug>
 #include <QStandardItemModel>
 
 #include <iostream>
 #include <gtest/gtest.h>
-void stub_load(const std::string &p_fileName)
-{
-    Q_UNUSED(p_fileName);
-}
-
-void stub_setClipboardValue(const std::string &p_itemName, const std::string &p_fieldName, const std::string &p_value)
-{
-    Q_UNUSED(p_itemName);
-    Q_UNUSED(p_fieldName);
-    Q_UNUSED(p_value);
-}
-
-void stub_paste(const std::string &p_itemName)
-{
-    Q_UNUSED(p_itemName);
-}
-
-void stub_save(const std::string &p_fileName)
-{
-    Q_UNUSED(p_fileName);
-}
-
-bool stub_dfwexists()
-{
-    return true;
-}
-
 bool stub_open(void *obj,QFile::OpenMode flags)
 {
     QFile *o=reinterpret_cast<QFile*>(obj);
@@ -284,10 +259,6 @@ TEST_F(LogExportthread_UT, UT_ExportToXlsPublic_001){
 TEST_F(LogExportthread_UT, ExportToText_UT)
 {
     Stub stub;
-    stub.set(ADDR(DocxFactory::WordProcessingMerger, load), stub_load);
-    stub.set(ADDR(DocxFactory::WordProcessingMerger, paste), stub_paste);
-    stub.set(ADDR(DocxFactory::WordProcessingMerger, save), stub_save);
-    stub.set((void (DocxFactory::WordProcessingMerger::*)(const std::string &, const std::string &, const std::string &))ADDR(DocxFactory::WordProcessingMerger, setClipboardValue), stub_setClipboardValue);
     stub.set(ADDR(QStandardItem, text), stub_text);
     QStandardItemModel model;
     QStandardItem item;
@@ -385,13 +356,6 @@ TEST_F(LogExportthread_UT, ExportToText_UT)
 TEST_F(LogExportthread_UT, ExportToDoc_UT)
 {
     Stub stub;
-    typedef bool (QFile::*fptr)() const;
-    fptr A_foo = (fptr)(&QFile::exists); //获取虚函数地址
-    stub.set(A_foo, stub_dfwexists);
-    stub.set(ADDR(DocxFactory::WordProcessingMerger, load), stub_load);
-    stub.set(ADDR(DocxFactory::WordProcessingMerger, paste), stub_paste);
-    stub.set(ADDR(DocxFactory::WordProcessingMerger, save), stub_save);
-    stub.set((void (DocxFactory::WordProcessingMerger::*)(const std::string &, const std::string &, const std::string &))ADDR(DocxFactory::WordProcessingMerger, setClipboardValue), stub_setClipboardValue);
     QStandardItemModel m_model;
     m_model.appendRow(new QStandardItem());
     LOG_FLAG m_flag = LOG_FLAG::JOURNAL;
@@ -450,13 +414,6 @@ TEST_F(LogExportthread_UT, ExportToDoc_UT)
 TEST_F(LogExportthread_UT, ExportToHtml_UT)
 {
     Stub stub;
-    typedef bool (QFile::*fptr)() const;
-    fptr A_foo = (fptr)(&QFile::exists); //获取虚函数地址
-    stub.set(A_foo, stub_dfwexists);
-    stub.set(ADDR(DocxFactory::WordProcessingMerger, load), stub_load);
-    stub.set(ADDR(DocxFactory::WordProcessingMerger, paste), stub_paste);
-    stub.set(ADDR(DocxFactory::WordProcessingMerger, save), stub_save);
-    stub.set((void (DocxFactory::WordProcessingMerger::*)(const std::string &, const std::string &, const std::string &))ADDR(DocxFactory::WordProcessingMerger, setClipboardValue), stub_setClipboardValue);
     stub.set(ADDR(QStandardItem, text), stub_text);
     QStandardItemModel model;
     model.appendRow(new QStandardItem());
@@ -548,13 +505,6 @@ TEST_F(LogExportthread_UT, ExportToHtml_UT)
 TEST_F(LogExportthread_UT, ExportToXls_UT)
 {
     Stub stub;
-    typedef bool (QFile::*fptr)() const;
-    fptr A_foo = (fptr)(&QFile::exists); //获取虚函数地址
-    stub.set(A_foo, stub_dfwexists);
-    stub.set(ADDR(DocxFactory::WordProcessingMerger, load), stub_load);
-    stub.set(ADDR(DocxFactory::WordProcessingMerger, paste), stub_paste);
-    stub.set(ADDR(DocxFactory::WordProcessingMerger, save), stub_save);
-    stub.set((void (DocxFactory::WordProcessingMerger::*)(const std::string &, const std::string &, const std::string &))ADDR(DocxFactory::WordProcessingMerger, setClipboardValue), stub_setClipboardValue);
     QStandardItemModel m_model;
     m_model.appendRow(new QStandardItem());
     LOG_FLAG m_flag = LOG_FLAG::JOURNAL;
@@ -605,16 +555,39 @@ TEST_F(LogExportthread_UT, ExportToXls_UT)
     EXPECT_EQ(res,false);
 }
 
+// 回归:refactor 后数据行所有字段写入同一列(col 未递增),导出只剩最后一列。
+// 导出真实文件并读回 sheet1.xml,校验数据行各列齐全。
+TEST_F(LogExportthread_UT, ExportToXls_Columns_UT)
+{
+    QTemporaryDir tmpDir;
+    ASSERT_TRUE(tmpDir.isValid());
+    const QString xlsPath = tmpDir.path() + "/boot_log.xls";
+
+    struct LOG_MSG_BOOT m_boot = {"20190503", "10:02"};
+    QList<LOG_MSG_BOOT> bootList {m_boot};
+    QStringList labels;
+    labels << "状态"
+           << "信息";
+    exportThread->m_canRunning = true;
+
+    ASSERT_TRUE(exportThread->exportToXls(xlsPath, bootList, labels));
+
+    QFile file(xlsPath);
+    ASSERT_TRUE(file.open(QIODevice::ReadOnly));
+    const QByteArray zip = file.readAll();
+    file.close();
+    const QByteArray sheet = utExtractStoredEntry(zip, "xl/worksheets/sheet1.xml");
+    ASSERT_FALSE(sheet.isEmpty());
+    // 表头两列 + 数据行 A2/B2 两列(修复前 B 列丢失,B2 会写入 A2 覆盖状态值)
+    EXPECT_TRUE(sheet.contains("r=\"A1\""));
+    EXPECT_TRUE(sheet.contains("r=\"B1\""));
+    EXPECT_TRUE(sheet.contains("r=\"A2\""));
+    EXPECT_TRUE(sheet.contains("r=\"B2\""));
+}
+
 TEST_F(LogExportthread_UT, ExportRun_UT)
 {
     Stub stub;
-    typedef bool (QFile::*fptr)() const;
-    fptr A_foo = (fptr)(&QFile::exists); //获取虚函数地址
-    stub.set(A_foo, stub_dfwexists);
-    stub.set(ADDR(DocxFactory::WordProcessingMerger, load), stub_load);
-    stub.set(ADDR(DocxFactory::WordProcessingMerger, paste), stub_paste);
-    stub.set(ADDR(DocxFactory::WordProcessingMerger, save), stub_save);
-    stub.set((void (DocxFactory::WordProcessingMerger::*)(const std::string &, const std::string &, const std::string &))ADDR(DocxFactory::WordProcessingMerger, setClipboardValue), stub_setClipboardValue);
     QStandardItemModel m_model;
     m_model.appendRow(new QStandardItem());
     LOG_FLAG m_flag = LOG_FLAG::JOURNAL;
@@ -895,13 +868,6 @@ TEST_F(LogExportthread_UT, ExportRunZip_UT)
 TEST_F(LogExportthread_UT, ExportRunAuditAuth_UT)
 {
     Stub stub;
-    typedef bool (QFile::*fptr)() const;
-    fptr A_foo = (fptr)(&QFile::exists);
-    stub.set(A_foo, stub_dfwexists);
-    stub.set(ADDR(DocxFactory::WordProcessingMerger, load), stub_load);
-    stub.set(ADDR(DocxFactory::WordProcessingMerger, paste), stub_paste);
-    stub.set(ADDR(DocxFactory::WordProcessingMerger, save), stub_save);
-    stub.set((void (DocxFactory::WordProcessingMerger::*)(const std::string &, const std::string &, const std::string &))ADDR(DocxFactory::WordProcessingMerger, setClipboardValue), stub_setClipboardValue);
 
     LOG_MSG_AUDIT audit;
     audit.auditType = "IDENTAUTH";

@@ -5,8 +5,8 @@
 #ifndef LOGSEGEMENTEXPORTTHREAD_H
 #define LOGSEGEMENTEXPORTTHREAD_H
 #include "structdef.h"
-#include "WordProcessingMerger.h"
-#include "workbook.h"
+#include "DocxWriter.h"
+#include "XlsxWriter.h"
 
 #include <QRunnable>
 #include <QObject>
@@ -73,7 +73,6 @@ signals:
     void sigError(QString iError);
 private:
     void initDoc();
-    QString getDocTemplatePath();
     void initXls();
 
     bool exportTxt();
@@ -102,9 +101,10 @@ private:
     //当前线程执行的逻辑种类
     RUN_MODE m_runMode = UnKnown;
 
-    DocxFactory::WordProcessingMerger *m_pDocMerger { nullptr };
-    lxw_workbook  *m_pWorkbook { nullptr };
-    lxw_worksheet *m_pWorksheet { nullptr };
+    DocxWriter *m_pDocWriter { nullptr };
+    DocxTable *m_pDocTable { nullptr };
+    XlsxWriter *m_pXlsxWriter { nullptr };
+    XlsxFormat m_headerFormat;
     qint64 m_currentXlsRow { 0 };
     
     //打开文件错误描述

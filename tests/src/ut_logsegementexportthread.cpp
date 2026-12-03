@@ -5,7 +5,6 @@
 #include "logsegementexportthread.h"
 #include "structdef.h"
 #include "utils.h"
-#include "../../3rdparty/DocxFactory/include/DocxFactory/WordProcessingMerger/WordProcessingMerger.h"
 #include <stub.h>
 
 #include <QFile>
@@ -14,29 +13,6 @@
 #include <QJsonObject>
 
 #include <gtest/gtest.h>
-
-// ---- DocxFactory stubs ----
-static void seg_stub_load(const std::string &p_fileName)
-{
-    Q_UNUSED(p_fileName);
-}
-
-static void seg_stub_setClipboardValue(const std::string &p_itemName, const std::string &p_fieldName, const std::string &p_value)
-{
-    Q_UNUSED(p_itemName);
-    Q_UNUSED(p_fieldName);
-    Q_UNUSED(p_value);
-}
-
-static void seg_stub_paste(const std::string &p_itemName)
-{
-    Q_UNUSED(p_itemName);
-}
-
-static void seg_stub_save(const std::string &p_fileName)
-{
-    Q_UNUSED(p_fileName);
-}
 
 // ---- Utils stubs ----
 static bool seg_stub_sleep(unsigned int msec)
@@ -111,13 +87,6 @@ TEST_F(LogSegementExportThread_UT, ConstructorAndBasicAccessors)
 // setParameter: all four RUN_MODE branches (Txt/Html/Doc/Xls) + UnKnown
 TEST_F(LogSegementExportThread_UT, SetParameter_AllModes)
 {
-    Stub stub;
-    stub.set(ADDR(DocxFactory::WordProcessingMerger, load), seg_stub_load);
-    stub.set(ADDR(DocxFactory::WordProcessingMerger, paste), seg_stub_paste);
-    stub.set(ADDR(DocxFactory::WordProcessingMerger, save), seg_stub_save);
-    stub.set((void (DocxFactory::WordProcessingMerger::*)(const std::string &, const std::string &, const std::string &))
-                 ADDR(DocxFactory::WordProcessingMerger, setClipboardValue),
-             seg_stub_setClipboardValue);
 
     QStringList labels = QStringList() << "time"
                                        << "host"
@@ -137,52 +106,42 @@ TEST_F(LogSegementExportThread_UT, SetParameter_AllModes)
     // Doc -> initDoc
     m_thread->setParameter("/tmp/ut_seg_test.doc", data, labels, KERN);
     EXPECT_EQ(m_thread->m_runMode, LogSegementExportThread::Doc);
-    EXPECT_NE(m_thread->m_pDocMerger, nullptr);
+    EXPECT_NE(m_thread->m_pDocWriter, nullptr);
 
     // Xls -> initXls (real workbook on temp file)
     m_thread->setParameter("/tmp/ut_seg_test.xls", data, labels, KERN);
     EXPECT_EQ(m_thread->m_runMode, LogSegementExportThread::Xls);
-    EXPECT_NE(m_thread->m_pWorkbook, nullptr);
-    EXPECT_NE(m_thread->m_pWorksheet, nullptr);
+    EXPECT_NE(m_thread->m_pXlsxWriter, nullptr);
+    EXPECT_NE(m_thread->m_pXlsxWriter, nullptr);
 
     // clean up xls workbook created by initXls
     m_thread->closeXls();
     removeTempFile("/tmp/ut_seg_test.xls");
 }
 
-// getDocTemplatePath: KERN / Kwin / other branches
-TEST_F(LogSegementExportThread_UT, GetDocTemplatePath_Branches)
+// initDoc/initXls 模板逻辑已随 DocxFactory 移除,该测试改为验证 doc 写入器不再依赖模板文件
+TEST_F(LogSegementExportThread_UT, InitDoc_NoTemplateDependency)
 {
-    m_thread->m_flag = KERN;
-    QString kernPath = m_thread->getDocTemplatePath();
-    EXPECT_FALSE(kernPath.isEmpty());
-
-    m_thread->m_flag = Kwin;
-    QString kwinPath = m_thread->getDocTemplatePath();
-    EXPECT_FALSE(kwinPath.isEmpty());
-
-    m_thread->m_flag = NONE;
-    QString nonePath = m_thread->getDocTemplatePath();
-    EXPECT_TRUE(nonePath.isEmpty());
-}
-
-// initDoc / initXls direct invocation (full load/paste/setClipboard coverage)
-TEST_F(LogSegementExportThread_UT, InitDoc_InitXls)
-{
-    Stub stub;
-    stub.set(ADDR(DocxFactory::WordProcessingMerger, load), seg_stub_load);
-    stub.set(ADDR(DocxFactory::WordProcessingMerger, paste), seg_stub_paste);
-    stub.set((void (DocxFactory::WordProcessingMerger::*)(const std::string &, const std::string &, const std::string &))
-                 ADDR(DocxFactory::WordProcessingMerger, setClipboardValue),
-             seg_stub_setClipboardValue);
-
     m_thread->m_flag = KERN;
     m_thread->m_labels = QStringList() << "time"
                                        << "host"
                                        << "daemon"
                                        << "msg";
     m_thread->initDoc();
-    EXPECT_NE(m_thread->m_pDocMerger, nullptr);
+    EXPECT_NE(m_thread->m_pDocWriter, nullptr);
+    EXPECT_NE(m_thread->m_pDocTable, nullptr);
+}
+
+// initDoc / initXls direct invocation (full load/paste/setClipboard coverage)
+TEST_F(LogSegementExportThread_UT, InitDoc_InitXls)
+{
+    m_thread->m_flag = KERN;
+    m_thread->m_labels = QStringList() << "time"
+                                       << "host"
+                                       << "daemon"
+                                       << "msg";
+    m_thread->initDoc();
+    EXPECT_NE(m_thread->m_pDocWriter, nullptr);
 
     m_thread->m_fileName = "/tmp/ut_seg_initxls.xls";
     m_thread->m_labels = QStringList() << "time"
@@ -190,7 +149,7 @@ TEST_F(LogSegementExportThread_UT, InitDoc_InitXls)
                                        << "daemon"
                                        << "msg";
     m_thread->initXls();
-    EXPECT_NE(m_thread->m_pWorkbook, nullptr);
+    EXPECT_NE(m_thread->m_pXlsxWriter, nullptr);
     EXPECT_EQ(m_thread->m_currentXlsRow, 1);
     m_thread->closeXls();
     removeTempFile("/tmp/ut_seg_initxls.xls");
@@ -276,12 +235,6 @@ TEST_F(LogSegementExportThread_UT, ExportHtml_OpenFail)
 // exportToDoc: KERN + Kwin branches
 TEST_F(LogSegementExportThread_UT, ExportToDoc_KernKwin)
 {
-    Stub stub;
-    stub.set(ADDR(DocxFactory::WordProcessingMerger, load), seg_stub_load);
-    stub.set(ADDR(DocxFactory::WordProcessingMerger, paste), seg_stub_paste);
-    stub.set((void (DocxFactory::WordProcessingMerger::*)(const std::string &, const std::string &, const std::string &))
-                 ADDR(DocxFactory::WordProcessingMerger, setClipboardValue),
-             seg_stub_setClipboardValue);
 
     QStringList labels = QStringList() << "time"
                                        << "host"
@@ -299,7 +252,7 @@ TEST_F(LogSegementExportThread_UT, ExportToDoc_KernKwin)
     EXPECT_TRUE(m_thread->exportToDoc());
 
     // null merger guard
-    m_thread->m_pDocMerger = nullptr;
+    m_thread->m_pDocWriter = nullptr;
     EXPECT_FALSE(m_thread->exportToDoc());
 }
 
@@ -324,7 +277,7 @@ TEST_F(LogSegementExportThread_UT, ExportToXls_KernKwin)
     removeTempFile("/tmp/ut_seg_export_xls.xls");
 
     // null worksheet guard
-    m_thread->m_pWorksheet = nullptr;
+    m_thread->m_pXlsxWriter = nullptr;
     EXPECT_FALSE(m_thread->exportToXls());
 }
 
@@ -345,13 +298,6 @@ TEST_F(LogSegementExportThread_UT, HtmlEscapeCovert)
 // saveDoc
 TEST_F(LogSegementExportThread_UT, SaveDoc)
 {
-    Stub stub;
-    stub.set(ADDR(DocxFactory::WordProcessingMerger, load), seg_stub_load);
-    stub.set(ADDR(DocxFactory::WordProcessingMerger, paste), seg_stub_paste);
-    stub.set(ADDR(DocxFactory::WordProcessingMerger, save), seg_stub_save);
-    stub.set((void (DocxFactory::WordProcessingMerger::*)(const std::string &, const std::string &, const std::string &))
-                 ADDR(DocxFactory::WordProcessingMerger, setClipboardValue),
-             seg_stub_setClipboardValue);
 
     m_thread->m_flag = KERN;
     m_thread->m_labels = QStringList() << "time"
@@ -359,7 +305,7 @@ TEST_F(LogSegementExportThread_UT, SaveDoc)
                                        << "daemon"
                                        << "msg";
     m_thread->initDoc();
-    ASSERT_NE(m_thread->m_pDocMerger, nullptr);
+    ASSERT_NE(m_thread->m_pDocWriter, nullptr);
 
     m_thread->m_fileName = "/tmp/ut_seg_savedoc.doc";
     removeTempFile(m_thread->m_fileName);
@@ -399,14 +345,7 @@ TEST_F(LogSegementExportThread_UT, Run_ForceStopPath)
 TEST_F(LogSegementExportThread_UT, Run_DocStopPath)
 {
     Stub stub;
-    stub.set(ADDR(DocxFactory::WordProcessingMerger, load), seg_stub_load);
-    stub.set(ADDR(DocxFactory::WordProcessingMerger, paste), seg_stub_paste);
-    stub.set(ADDR(DocxFactory::WordProcessingMerger, save), seg_stub_save);
-    stub.set((void (DocxFactory::WordProcessingMerger::*)(const std::string &, const std::string &, const std::string &))
-                 ADDR(DocxFactory::WordProcessingMerger, setClipboardValue),
-             seg_stub_setClipboardValue);
     stub.set(ADDR(Utils, sleep), seg_stub_sleep);
-
     QList<QString> data;
     data << makeLogJson("rundoc");
     m_thread->setParameter("/tmp/ut_seg_rundoc.doc", data, QStringList() << "msg", KERN);

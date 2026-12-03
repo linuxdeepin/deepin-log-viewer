@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2021 - 2023 UnionTech Software Technology Co., Ltd.
+// SPDX-FileCopyrightText: 2021 - 2026 UnionTech Software Technology Co., Ltd.
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -6,7 +6,7 @@
 #define LOGALLEXPORTTHREAD_H
 
 #include "structdef.h"
-#include "zip.h"
+#include "ZipWriter.h"
 
 #include <QObject>
 #include <atomic>
@@ -32,7 +32,7 @@ private:
     bool addFileToZip(const QString &filePath, const QString &zipEntryName);
     bool addProcessOutputToZip(const QString &command, const QStringList &args, const QString &zipEntryName);
     void ensureDirectoriesExist(const QString &filePath);
-    
+
     // Optimized cancel check with reduced atomic load frequency
     inline bool shouldCancel() const {
         // Check every 8th call to reduce atomic operations, but always check if cancelled
@@ -45,7 +45,7 @@ private:
 
     QStringList m_types;
     QString m_outfile {""};
-    zipFile m_zipFile {nullptr};
+    ZipStreamWriter m_zipWriter;
 
     std::atomic<bool> m_cancel;
     mutable int m_cancelCheckCounter = 0;  // Reduce atomic load frequency

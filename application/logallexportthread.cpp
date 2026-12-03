@@ -20,25 +20,6 @@
 Q_DECLARE_LOGGING_CATEGORY(logApp)
 
 constexpr int ZIP_BUFFER_SIZE = 64 * 1024; // 64KB buffer for better I/O performance
-constexpr int ZIP_COMPRESSION_LEVEL = Z_BEST_SPEED; // Fast compression for logs
-
-// Helper function to convert QDateTime to tm_zip structure
-static tm_zip dateTimeToTmZip(const QDateTime &dateTime)
-{
-    tm_zip tmz = {};
-    if (dateTime.isValid()) {
-        QDate date = dateTime.date();
-        QTime time = dateTime.time();
-        
-        tmz.tm_year = date.year();
-        tmz.tm_mon = date.month() - 1;  // tm_mon is 0-based (0-11)
-        tmz.tm_mday = date.day();
-        tmz.tm_hour = time.hour();
-        tmz.tm_min = time.minute();
-        tmz.tm_sec = time.second();
-    }
-    return tmz;
-}
 
 LogAllExportThread::LogAllExportThread(const QStringList &types, const QString &outfile, QObject *parent)
     : QObject(parent)
@@ -51,7 +32,12 @@ LogAllExportThread::LogAllExportThread(const QStringList &types, const QString &
 
 bool LogAllExportThread::addFileToZip(const QString &filePath, const QString &zipEntryName)
 {
-    if (m_cancel.load() || !m_zipFile) return false;
+    if (m_cancel.load() || !m_zipWriter.isOpen()) return false;
+
+    if (!m_zipWriter.startFile(zipEntryName)) {
+        qCCritical(logApp) << "Failed to start zip entry for file:" << filePath;
+        return false;
+    }
 
     // Try direct file access first
     QFile file(filePath);
@@ -67,134 +53,101 @@ bool LogAllExportThread::addFileToZip(const QString &filePath, const QString &zi
                 exportedFile.close();
                 exportedFile.remove(); // Clean up exported file
 
-                // Create zip entry directly from DBus content
-                zip_fileinfo zfi = {};
-                QFileInfo fileInfo(filePath);
-                if (fileInfo.exists()) {
-                    QDateTime lastModified = fileInfo.lastModified();
-                    zfi.tmz_date = dateTimeToTmZip(lastModified);
-                    zfi.dosDate = 0;
+                // Write DBus content into the zip entry
+                if (!m_zipWriter.write(content)) {
+                    qCCritical(logApp) << "Failed to write DBus content to zip stream for file:" << filePath;
+                    m_zipWriter.endFile();
+                    return false;
                 }
-
-                zipOpenNewFileInZip64(m_zipFile, zipEntryName.toUtf8().constData(), &zfi, nullptr, 0, nullptr, 0, nullptr, Z_DEFLATED, ZIP_COMPRESSION_LEVEL, 1);
-
-                const char* data = content.constData();
-                qint64 size = content.size();
-                qint64 offset = 0;
-                char buf[ZIP_BUFFER_SIZE];
-
-                while (size > 0) {
-                    qint64 bytesToWrite = qMin(static_cast<qint64>(ZIP_BUFFER_SIZE), size);
-                    memcpy(buf, data + offset, bytesToWrite);
-
-                    if (zipWriteInFileInZip(m_zipFile, buf, bytesToWrite) != ZIP_OK) {
-                        qCCritical(logApp) << "Failed to write DBus content to zip stream for file:" << filePath;
-                        zipCloseFileInZip(m_zipFile);
-                        return false;
-                    }
-
-                    offset += bytesToWrite;
-                    size -= bytesToWrite;
+                if (!m_zipWriter.endFile()) {
+                    qCCritical(logApp) << "Failed to finish zip entry for file:" << filePath;
+                    return false;
                 }
-
-                zipCloseFileInZip(m_zipFile);
                 qCDebug(logApp) << "Successfully added file to zip via DBus:" << filePath;
                 return true;
             } else {
                 qCWarning(logApp) << "Failed to read exported file from DBus:" << filePath;
+                m_zipWriter.endFile();
                 return false;
             }
         } else {
             qCWarning(logApp) << "Failed to export file via DBus:" << filePath;
+            m_zipWriter.endFile();
             return false;
         }
     }
-
-    // Get file modification time and set it in zip_fileinfo
-    zip_fileinfo zfi = {};
-    QFileInfo fileInfo(filePath);
-    if (fileInfo.exists()) {
-        QDateTime lastModified = fileInfo.lastModified();
-        zfi.tmz_date = dateTimeToTmZip(lastModified);
-        zfi.dosDate = 0; // Use tmz_date instead of dosDate
-    }
-    
-    zipOpenNewFileInZip64(m_zipFile, zipEntryName.toUtf8().constData(), &zfi, nullptr, 0, nullptr, 0, nullptr, Z_DEFLATED, ZIP_COMPRESSION_LEVEL, 1);
 
     char buf[ZIP_BUFFER_SIZE];
     qint64 bytesRead;
     while ((bytesRead = file.read(buf, ZIP_BUFFER_SIZE)) > 0) {
         if (m_cancel.load()) {
-            zipCloseFileInZip(m_zipFile);
+            m_zipWriter.endFile();
             return false;
         }
-        if (zipWriteInFileInZip(m_zipFile, buf, bytesRead) != ZIP_OK) {
+        if (!m_zipWriter.write(QByteArray(buf, int(bytesRead)))) {
             qCCritical(logApp) << "Failed to write to zip stream for file:" << filePath;
-            zipCloseFileInZip(m_zipFile);
+            m_zipWriter.endFile();
             return false;
         }
     }
 
-    zipCloseFileInZip(m_zipFile);
+    if (!m_zipWriter.endFile()) {
+        qCCritical(logApp) << "Failed to finish zip entry for file:" << filePath;
+        return false;
+    }
     return true;
 }
 
 bool LogAllExportThread::addProcessOutputToZip(const QString &command, const QStringList &args, const QString &zipEntryName)
 {
-    if (m_cancel.load() || !m_zipFile) return false;
+    if (m_cancel.load() || !m_zipWriter.isOpen()) return false;
+
+    if (!m_zipWriter.startFile(zipEntryName)) {
+        qCCritical(logApp) << "Failed to start zip entry for command:" << command;
+        return false;
+    }
 
     QProcess process;
     process.start(command, args);
     if (!process.waitForStarted()) {
         qCWarning(logApp) << "Failed to start process for command:" << command << args;
+        m_zipWriter.endFile();
         return false;
     }
-
-    // Set current time for process output
-    zip_fileinfo zfi = {};
-    QDateTime currentTime = QDateTime::currentDateTime();
-    zfi.tmz_date = dateTimeToTmZip(currentTime);
-    zfi.dosDate = 0; // Use tmz_date instead of dosDate
-    
-    zipOpenNewFileInZip64(m_zipFile, zipEntryName.toUtf8().constData(), &zfi, nullptr, 0, nullptr, 0, nullptr, Z_DEFLATED, ZIP_COMPRESSION_LEVEL, 1);
 
     char buf[ZIP_BUFFER_SIZE];
     while (process.waitForReadyRead(100)) {
         if (m_cancel.load()) {
             process.terminate();
-            zipCloseFileInZip(m_zipFile);
+            m_zipWriter.endFile();
             return false;
         }
         qint64 bytesRead = process.read(buf, ZIP_BUFFER_SIZE);
         if (bytesRead > 0) {
-            if (zipWriteInFileInZip(m_zipFile, buf, bytesRead) != ZIP_OK) {
+            if (!m_zipWriter.write(QByteArray(buf, int(bytesRead)))) {
                 qCCritical(logApp) << "Failed to write process output to zip stream for command:" << command;
                 process.terminate();
-                zipCloseFileInZip(m_zipFile);
+                m_zipWriter.endFile();
                 return false;
             }
         }
     }
 
     process.waitForFinished();
-    zipCloseFileInZip(m_zipFile);
+    if (!m_zipWriter.endFile()) {
+        qCCritical(logApp) << "Failed to finish zip entry for command:" << command;
+        return false;
+    }
     return true;
 }
 
 void LogAllExportThread::ensureDirectoriesExist(const QString &filePath)
 {
-    if (m_cancel.load() || !m_zipFile) return;
-    
-    // Use static set to track created directories, clear on new zip file
+    if (m_cancel.load() || !m_zipWriter.isOpen()) return;
+
+    // Use static set to track created directories, clear on new zip stream
     static QSet<QString> createdDirs;
-    static zipFile lastZipFile = nullptr;
-    
-    // Clear directory tracking when starting a new export
-    if (m_zipFile != lastZipFile) {
-        createdDirs.clear();
-        lastZipFile = m_zipFile;
-    }
-    
+
     // Extract directory parts from file path
 #if (QT_VERSION <= QT_VERSION_CHECK(5, 15, 0))
     QStringList pathParts = filePath.split('/', QString::SkipEmptyParts);
@@ -202,34 +155,24 @@ void LogAllExportThread::ensureDirectoriesExist(const QString &filePath)
     QStringList pathParts = filePath.split('/', Qt::SkipEmptyParts);
 #endif
     if (pathParts.size() <= 1) return; // No directories to create
-    
+
     QString currentPath;
     for (int i = 0; i < pathParts.size() - 1; ++i) { // Exclude the filename
         if (!currentPath.isEmpty()) {
             currentPath += "/";
         }
         currentPath += pathParts[i];
-        
+
         // Skip if directory already created
         if (createdDirs.contains(currentPath)) {
             continue;
         }
-        
-        // Create directory entry with current time
-        zip_fileinfo zfi = {};
-        QDateTime currentTime = QDateTime::currentDateTime();
-        zfi.tmz_date = dateTimeToTmZip(currentTime);
-        zfi.dosDate = 0;
-        
-        // Directory names in ZIP should end with '/'
-        QString dirName = currentPath + '/';
-        
-        // Create empty directory entry
-        if (zipOpenNewFileInZip64(m_zipFile, dirName.toUtf8().constData(), &zfi, nullptr, 0, nullptr, 0, nullptr, Z_DEFLATED, ZIP_COMPRESSION_LEVEL, 1) == ZIP_OK) {
-            zipCloseFileInZip(m_zipFile);
+
+        if (m_zipWriter.addDirectory(currentPath)) {
             createdDirs.insert(currentPath);
         }
     }
+    createdDirs.clear();
 }
 
 void LogAllExportThread::run()
@@ -249,8 +192,7 @@ void LogAllExportThread::run()
         return;
     }
 
-    m_zipFile = zipOpen64(m_outfile.toUtf8().constData(), 0);
-    if (!m_zipFile) {
+    if (!m_zipWriter.open(m_outfile)) {
         qCCritical(logApp) << "Failed to create zip file:" << m_outfile;
         emit exportFinsh(false);
         return;
@@ -362,7 +304,7 @@ void LogAllExportThread::run()
 
     if (eList.isEmpty()) {
         qCWarning(logApp) << "No log types specified for export";
-        zipClose(m_zipFile, nullptr);
+        m_zipWriter.finish();
         QFile::remove(m_outfile);
         emit exportFinsh(false);
         return;
@@ -475,7 +417,7 @@ void LogAllExportThread::run()
         QTemporaryDir tmpOpsDir(Utils::getAppDataPath() + "/" + "tmp-ops-log.XXXXXX");
         if (!tmpOpsDir.isValid()) {
             qCCritical(logApp) << "failed to create temporary dir under app data dir";
-            zipClose(m_zipFile, nullptr);
+            m_zipWriter.finish();
             QFile::remove(m_outfile);
             emit exportFinsh(false);
             return;
@@ -489,7 +431,7 @@ void LogAllExportThread::run()
         bool opsOk = DLDBusHandler::instance()->exportOpsLog(opsZipPath);
         if (!opsOk || !QFileInfo(opsZipPath).exists()) {
             qCCritical(logApp) << "exportOpsLog failed or zip not produced";
-            zipClose(m_zipFile, nullptr);
+            m_zipWriter.finish();
             QFile::remove(m_outfile);
             emit exportFinsh(false);
             return;
@@ -535,14 +477,7 @@ void LogAllExportThread::run()
                     }
 
                     // Create empty directory entry
-                    zip_fileinfo zfi = {};
-                    QDateTime currentTime = QDateTime::currentDateTime();
-                    zfi.tmz_date = dateTimeToTmZip(currentTime);
-                    zfi.dosDate = 0;
-
-                    if (zipOpenNewFileInZip64(m_zipFile, dirEntryName.toUtf8().constData(), &zfi, nullptr, 0, nullptr, 0, nullptr, Z_DEFLATED, ZIP_COMPRESSION_LEVEL, 1) == ZIP_OK) {
-                        zipCloseFileInZip(m_zipFile);
-                    }
+                    m_zipWriter.addDirectory(dirEntryName);
                 }
 
                 // Then, recursively process subdirectories
@@ -565,8 +500,7 @@ void LogAllExportThread::run()
         emit updatecurrentProcess(completedTasks);
     }
 
-    zipClose(m_zipFile, "Exported by Deepin Log Viewer");
-    m_zipFile = nullptr;
+    m_zipWriter.finish("Exported by Deepin Log Viewer");
 
     if (m_cancel.load()) {
         qCInfo(logApp) << "Export cancelled, removing output file";

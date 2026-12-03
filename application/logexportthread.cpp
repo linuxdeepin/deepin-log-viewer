@@ -4,9 +4,8 @@
 
 #include "logexportthread.h"
 #include "utils.h"
-#include "xlsxwriter.h"
-#include "WordProcessingMerger.h"
-#include "WordProcessingCompiler.h"
+#include "DocxWriter.h"
+#include "XlsxWriter.h"
 #include "dbusproxy/dldbushandler.h"
 #include "qtcompat.h"
 
@@ -1617,32 +1616,12 @@ bool LogExportThread::exportToTxt(const QString &fileName, const QList<LOG_MSG_A
 bool LogExportThread::exportToDoc(const QString &fileName, const QList<QString> &jList, const QStringList &labels, LOG_FLAG iFlag)
 {
     try {
-        QString tempdir ;
-        if (iFlag == JOURNAL) {
-            tempdir = "/usr/share/deepin-log-viewer/DocxTemplate/6column.dfw";
-        } else if (iFlag == KERN) {
-            tempdir = "/usr/share/deepin-log-viewer/DocxTemplate/4column.dfw";
-        } else if (iFlag == Kwin) {
-            tempdir = "/usr/share/deepin-log-viewer/DocxTemplate/1column.dfw";
-        } else {
-            qCWarning(logApp) << "exportToDoc type is Wrong!";
-            return false;
-        }
-        if (!QFile(tempdir).exists()) {
-            qCWarning(logApp) << "export docx template is not exisits";
-            return  false;
-        }
-
-        DocxFactory:: WordProcessingMerger &l_merger = DocxFactory:: WordProcessingMerger::getInstance();
-
-
-        l_merger.load(tempdir.toStdString());
+        DocxWriter writer;
+        DocxTable *l_table = writer.addTable(1, labels.count());
         //往表头中添加表头描述，表头为第一行，数据则在下面
         for (int col = 0; col < labels.count(); ++col) {
-            l_merger.setClipboardValue("tableRow", QString("column%1").arg(col + 1).toStdString(), labels.at(col).toStdString());
-
+            l_table->cell(0, col)->addText(labels.at(col));
         }
-        l_merger.paste("tableRow");
         //计算导出进度条最后一段的长度，因为最后写入文件那一段没有进度，所以预先留出一段进度
         int end = static_cast<int>(jList.count() * 0.1 > 5 ? jList.count() * 0.1 : 5);
         for (int row = 0; row < jList.count(); ++row) {
@@ -1653,34 +1632,33 @@ bool LogExportThread::exportToDoc(const QString &fileName, const QList<QString> 
             LOG_MSG_BASE message;
             message.fromJson(jList.at(row));
             //把数据填入表格单元格中
+            QStringList rowValues;
             if (iFlag == JOURNAL) {
-                l_merger.setClipboardValue("tableRow", QString("column1").toStdString(), message.level.toStdString());
-                l_merger.setClipboardValue("tableRow", QString("column2").toStdString(), message.daemonName.toStdString());
-                l_merger.setClipboardValue("tableRow", QString("column3").toStdString(), message.dateTime.toStdString());
-                l_merger.setClipboardValue("tableRow", QString("column4").toStdString(), message.msg.toStdString());
-                l_merger.setClipboardValue("tableRow", QString("column5").toStdString(), message.hostName.toStdString());
-                l_merger.setClipboardValue("tableRow", QString("column6").toStdString(), message.daemonId.toStdString());
+                rowValues << message.level;
+                rowValues << message.daemonName;
+                rowValues << message.dateTime;
+                rowValues << message.msg;
+                rowValues << message.hostName;
+                rowValues << message.daemonId;
             } else if (iFlag == KERN) {
-                l_merger.setClipboardValue("tableRow", QString("column1").toStdString(), message.dateTime.toStdString());
-                l_merger.setClipboardValue("tableRow", QString("column2").toStdString(), message.hostName.toStdString());
-                l_merger.setClipboardValue("tableRow", QString("column3").toStdString(), message.daemonName.toStdString());
-                l_merger.setClipboardValue("tableRow", QString("column4").toStdString(), message.msg.toStdString());
+                rowValues << message.dateTime;
+                rowValues << message.hostName;
+                rowValues << message.daemonName;
+                rowValues << message.msg;
             } else if (iFlag == Kwin) {
-                l_merger.setClipboardValue("tableRow", QString("column1").toStdString(), message.msg.toStdString());
+                rowValues << message.msg;
             }
-            l_merger.paste("tableRow");
+            l_table->appendRow(rowValues);
             //导出进度信号
             sigProgress(row + 1, jList.count() + end);
         }
         //保存，把拼好的xml写入文件中
-        QString fileNamex = fileName + "x";
-
-        QFile rsNameFile(fileName) ;
-        if (rsNameFile.exists()) {
-            rsNameFile.remove();
+        if (!writer.save(fileName)) {
+            qCWarning(logApp) << "export docx save file failed";
+            emit sigResult(false);
+            emit sigError(QString("export error: save file failed"));
+            return false;
         }
-        l_merger.save(fileNamex.toStdString());
-        QFile(fileNamex).rename(fileName);
     } catch (const QString &ErrorStr) {
         //捕获到异常，导出失败，发出失败信号
         qCWarning(logApp) << "Export Stop" << ErrorStr;
@@ -1719,30 +1697,12 @@ bool LogExportThread::exportToDoc(const QString &fileName, const QList<LOG_MSG_J
                                   const QStringList &labels, LOG_FLAG iFlag)
 {
     try {
-        QString tempdir ;
-        if (iFlag == JOURNAL) {
-            tempdir = "/usr/share/deepin-log-viewer/DocxTemplate/6column.dfw";
-        } else if (iFlag == KERN) {
-            tempdir = "/usr/share/deepin-log-viewer/DocxTemplate/4column.dfw";
-        } else {
-            qCWarning(logApp) << "exportToDoc type is Wrong!";
-            return false;
-        }
-        if (!QFile(tempdir).exists()) {
-            qCWarning(logApp) << "export docx template is not exisits";
-            return  false;
-        }
-
-        DocxFactory:: WordProcessingMerger &l_merger = DocxFactory:: WordProcessingMerger::getInstance();
-
-
-        l_merger.load(tempdir.toStdString());
+        DocxWriter writer;
+        DocxTable *l_table = writer.addTable(1, labels.count());
         //往表头中添加表头描述，表头为第一行，数据则在下面
         for (int col = 0; col < labels.count(); ++col) {
-            l_merger.setClipboardValue("tableRow", QString("column%1").arg(col + 1).toStdString(), labels.at(col).toStdString());
-
+            l_table->cell(0, col)->addText(labels.at(col));
         }
-        l_merger.paste("tableRow");
         //计算导出进度条最后一段的长度，因为最后写入文件那一段没有进度，所以预先留出一段进度
         int end = static_cast<int>(jList.count() * 0.1 > 5 ? jList.count() * 0.1 : 5);
         for (int row = 0; row < jList.count(); ++row) {
@@ -1752,32 +1712,31 @@ bool LogExportThread::exportToDoc(const QString &fileName, const QList<LOG_MSG_J
             }
             LOG_MSG_JOURNAL message = jList.at(row);
             //把数据填入表格单元格中
+            QStringList rowValues;
             if (iFlag == JOURNAL) {
-                l_merger.setClipboardValue("tableRow", QString("column1").toStdString(), message.level.toStdString());
-                l_merger.setClipboardValue("tableRow", QString("column2").toStdString(), message.daemonName.toStdString());
-                l_merger.setClipboardValue("tableRow", QString("column3").toStdString(), message.dateTime.toStdString());
-                l_merger.setClipboardValue("tableRow", QString("column4").toStdString(), message.msg.toStdString());
-                l_merger.setClipboardValue("tableRow", QString("column5").toStdString(), message.hostName.toStdString());
-                l_merger.setClipboardValue("tableRow", QString("column6").toStdString(), message.daemonId.toStdString());
+                rowValues << message.level;
+                rowValues << message.daemonName;
+                rowValues << message.dateTime;
+                rowValues << message.msg;
+                rowValues << message.hostName;
+                rowValues << message.daemonId;
             } else if (iFlag == KERN) {
-                l_merger.setClipboardValue("tableRow", QString("column1").toStdString(), message.dateTime.toStdString());
-                l_merger.setClipboardValue("tableRow", QString("column2").toStdString(), message.hostName.toStdString());
-                l_merger.setClipboardValue("tableRow", QString("column3").toStdString(), message.daemonName.toStdString());
-                l_merger.setClipboardValue("tableRow", QString("column4").toStdString(), message.msg.toStdString());
+                rowValues << message.dateTime;
+                rowValues << message.hostName;
+                rowValues << message.daemonName;
+                rowValues << message.msg;
             }
-            l_merger.paste("tableRow");
+            l_table->appendRow(rowValues);
             //导出进度信号
             sigProgress(row + 1, jList.count() + end);
         }
         //保存，把拼好的xml写入文件中
-        QString fileNamex = fileName + "x";
-
-        QFile rsNameFile(fileName) ;
-        if (rsNameFile.exists()) {
-            rsNameFile.remove();
+        if (!writer.save(fileName)) {
+            qCWarning(logApp) << "export docx save file failed";
+            emit sigResult(false);
+            emit sigError(QString("export error: save file failed"));
+            return false;
         }
-        l_merger.save(fileNamex.toStdString());
-        QFile(fileNamex).rename(fileName);
     } catch (const QString &ErrorStr) {
         //捕获到异常，导出失败，发出失败信号
         qCWarning(logApp) << "Export Stop" << ErrorStr;
@@ -1818,20 +1777,12 @@ bool LogExportThread::exportToDoc(const QString &fileName, const QList<LOG_MSG_J
 bool LogExportThread::exportToDoc(const QString &fileName, const QList<LOG_MSG_APPLICATOIN> &jList, const QStringList &labels, QString &iAppName)
 {
     try {
-        QString tempdir = "/usr/share/deepin-log-viewer/DocxTemplate/4column.dfw";
-        if (!QFile(tempdir).exists()) {
-            qCWarning(logApp) << "export docx template is not exisits";
-            return  false;
-        }
-
-        DocxFactory:: WordProcessingMerger &l_merger = DocxFactory:: WordProcessingMerger::getInstance();
-        l_merger.load(tempdir.toStdString());
+        DocxWriter writer;
+        DocxTable *l_table = writer.addTable(1, labels.count());
         //往表头中添加表头描述，表头为第一行，数据则在下面
         for (int col = 0; col < labels.count(); ++col) {
-            l_merger.setClipboardValue("tableRow", QString("column%1").arg(col + 1).toStdString(), labels.at(col).toStdString());
-
+            l_table->cell(0, col)->addText(labels.at(col));
         }
-        l_merger.paste("tableRow");
         //计算导出进度条最后一段的长度，因为最后写入文件那一段没有进度，所以预先留出一段进度
         int end = static_cast<int>(jList.count() * 0.1 > 5 ? jList.count() * 0.1 : 5);
         for (int row = 0; row < jList.count(); ++row) {
@@ -1840,24 +1791,23 @@ bool LogExportThread::exportToDoc(const QString &fileName, const QList<LOG_MSG_A
                 throw  QString(stopStr);
             }
             LOG_MSG_APPLICATOIN message = jList.at(row);
-            l_merger.setClipboardValue("tableRow", QString("column1").toStdString(), strTranslate(message.level).toStdString());
-            l_merger.setClipboardValue("tableRow", QString("column2").toStdString(), message.dateTime.toStdString());
-            l_merger.setClipboardValue("tableRow", QString("column3").toStdString(), iAppName.toStdString());
-            l_merger.setClipboardValue("tableRow", QString("column4").toStdString(), message.msg.toStdString());
-            l_merger.paste("tableRow");
+            QStringList rowValues;
+            rowValues << strTranslate(message.level);
+            rowValues << message.dateTime;
+            rowValues << iAppName;
+            rowValues << message.msg;
+            l_table->appendRow(rowValues);
             //导出进度信号
             sigProgress(row + 1, jList.count() + end);
         }
 
         //保存，把拼好的xml写入文件中
-        QString fileNamex = fileName + "x";
-
-        QFile rsNameFile(fileName) ;
-        if (rsNameFile.exists()) {
-            rsNameFile.remove();
+        if (!writer.save(fileName)) {
+            qCWarning(logApp) << "export docx save file failed";
+            emit sigResult(false);
+            emit sigError(QString("export error: save file failed"));
+            return false;
         }
-        l_merger.save(fileNamex.toStdString());
-        QFile(fileNamex).rename(fileName);
 
     } catch (const QString &ErrorStr) {
         //捕获到异常，导出失败，发出失败信号
@@ -1896,20 +1846,12 @@ bool LogExportThread::exportToDoc(const QString &fileName, const QList<LOG_MSG_A
 bool LogExportThread::exportToDoc(const QString &fileName, const QList<LOG_MSG_DPKG> &jList, const QStringList &labels)
 {
     try {
-        QString tempdir = "/usr/share/deepin-log-viewer/DocxTemplate/3column.dfw";
-        if (!QFile(tempdir).exists()) {
-            qCWarning(logApp) << "export docx template is not exisits";
-            return  false;
-        }
-
-        DocxFactory:: WordProcessingMerger &l_merger = DocxFactory:: WordProcessingMerger::getInstance();
-        l_merger.load(tempdir.toStdString());
+        DocxWriter writer;
+        DocxTable *l_table = writer.addTable(1, labels.count());
         //往表头中添加表头描述，表头为第一行，数据则在下面
         for (int col = 0; col < labels.count(); ++col) {
-            l_merger.setClipboardValue("tableRow", QString("column%1").arg(col + 1).toStdString(), labels.at(col).toStdString());
-
+            l_table->cell(0, col)->addText(labels.at(col));
         }
-        l_merger.paste("tableRow");
         //计算导出进度条最后一段的长度，因为最后写入文件那一段没有进度，所以预先留出一段进度
         int end = static_cast<int>(jList.count() * 0.1 > 5 ? jList.count() * 0.1 : 5);
         for (int row = 0; row < jList.count(); ++row) {
@@ -1918,23 +1860,22 @@ bool LogExportThread::exportToDoc(const QString &fileName, const QList<LOG_MSG_D
                 throw  QString(stopStr);
             }
             LOG_MSG_DPKG message = jList.at(row);
-            l_merger.setClipboardValue("tableRow", QString("column1").toStdString(), message.dateTime.toStdString());
-            l_merger.setClipboardValue("tableRow", QString("column2").toStdString(), message.msg.toStdString());
-            l_merger.setClipboardValue("tableRow", QString("column3").toStdString(), message.action.toStdString());
-            l_merger.paste("tableRow");
+            QStringList rowValues;
+            rowValues << message.dateTime;
+            rowValues << message.msg;
+            rowValues << message.action;
+            l_table->appendRow(rowValues);
             //导出进度信号
             sigProgress(row + 1, jList.count() + end);
         }
 
         //保存，把拼好的xml写入文件中
-        QString fileNamex = fileName + "x";
-
-        QFile rsNameFile(fileName) ;
-        if (rsNameFile.exists()) {
-            rsNameFile.remove();
+        if (!writer.save(fileName)) {
+            qCWarning(logApp) << "export docx save file failed";
+            emit sigResult(false);
+            emit sigError(QString("export error: save file failed"));
+            return false;
         }
-        l_merger.save(fileNamex.toStdString());
-        QFile(fileNamex).rename(fileName);
 
     } catch (const QString &ErrorStr) {
         //捕获到异常，导出失败，发出失败信号
@@ -1973,20 +1914,12 @@ bool LogExportThread::exportToDoc(const QString &fileName, const QList<LOG_MSG_D
 bool LogExportThread::exportToDoc(const QString &fileName, const QList<LOG_MSG_BOOT> &jList, const QStringList &labels)
 {
     try {
-        QString tempdir = "/usr/share/deepin-log-viewer/DocxTemplate/2column.dfw";
-        if (!QFile(tempdir).exists()) {
-            qCWarning(logApp) << "export docx template is not exisits";
-            return  false;
-        }
-
-        DocxFactory:: WordProcessingMerger &l_merger = DocxFactory:: WordProcessingMerger::getInstance();
-        l_merger.load(tempdir.toStdString());
+        DocxWriter writer;
+        DocxTable *l_table = writer.addTable(1, labels.count());
         //往表头中添加表头描述，表头为第一行，数据则在下面
         for (int col = 0; col < labels.count(); ++col) {
-            l_merger.setClipboardValue("tableRow", QString("column%1").arg(col + 1).toStdString(), labels.at(col).toStdString());
-
+            l_table->cell(0, col)->addText(labels.at(col));
         }
-        l_merger.paste("tableRow");
         //计算导出进度条最后一段的长度，因为最后写入文件那一段没有进度，所以预先留出一段进度
         int end = static_cast<int>(jList.count() * 0.1 > 5 ? jList.count() * 0.1 : 5);
         for (int row = 0; row < jList.count(); ++row) {
@@ -1995,21 +1928,20 @@ bool LogExportThread::exportToDoc(const QString &fileName, const QList<LOG_MSG_B
                 throw  QString(stopStr);
             }
             LOG_MSG_BOOT message = jList.at(row);
-            l_merger.setClipboardValue("tableRow", QString("column1").toStdString(), message.status.toStdString());
-            l_merger.setClipboardValue("tableRow", QString("column2").toStdString(), message.msg.toStdString());
-            l_merger.paste("tableRow");
+            QStringList rowValues;
+            rowValues << message.status;
+            rowValues << message.msg;
+            l_table->appendRow(rowValues);
             //导出进度信号
             sigProgress(row + 1, jList.count() + end);
         }
         //保存，把拼好的xml写入文件中
-        QString fileNamex = fileName + "x";
-
-        QFile rsNameFile(fileName) ;
-        if (rsNameFile.exists()) {
-            rsNameFile.remove();
+        if (!writer.save(fileName)) {
+            qCWarning(logApp) << "export docx save file failed";
+            emit sigResult(false);
+            emit sigError(QString("export error: save file failed"));
+            return false;
         }
-        l_merger.save(fileNamex.toStdString());
-        QFile(fileNamex).rename(fileName);
     } catch (const QString &ErrorStr) {
         //捕获到异常，导出失败，发出失败信号
         qCWarning(logApp) << "Export Stop" << ErrorStr;
@@ -2046,20 +1978,12 @@ bool LogExportThread::exportToDoc(const QString &fileName, const QList<LOG_MSG_B
 bool LogExportThread::exportToDoc(const QString &fileName, const QList<LOG_MSG_XORG> &jList, const QStringList &labels)
 {
     try {
-        QString tempdir = "/usr/share/deepin-log-viewer/DocxTemplate/2column.dfw";
-        if (!QFile(tempdir).exists()) {
-            qCWarning(logApp) << "export docx template is not exisits";
-            return  false;
-        }
-
-        DocxFactory:: WordProcessingMerger &l_merger = DocxFactory:: WordProcessingMerger::getInstance();
-        l_merger.load(tempdir.toStdString());
+        DocxWriter writer;
+        DocxTable *l_table = writer.addTable(1, labels.count());
         //往表头中添加表头描述，表头为第一行，数据则在下面
         for (int col = 0; col < labels.count(); ++col) {
-            l_merger.setClipboardValue("tableRow", QString("column%1").arg(col + 1).toStdString(), labels.at(col).toStdString());
-
+            l_table->cell(0, col)->addText(labels.at(col));
         }
-        l_merger.paste("tableRow");
         //计算导出进度条最后一段的长度，因为最后写入文件那一段没有进度，所以预先留出一段进度
         int end = static_cast<int>(jList.count() * 0.1 > 5 ? jList.count() * 0.1 : 5);
         for (int row = 0; row < jList.count(); ++row) {
@@ -2068,21 +1992,20 @@ bool LogExportThread::exportToDoc(const QString &fileName, const QList<LOG_MSG_X
                 throw  QString(stopStr);
             }
             LOG_MSG_XORG message = jList.at(row);
-            l_merger.setClipboardValue("tableRow", QString("column1").toStdString(), message.offset.toStdString());
-            l_merger.setClipboardValue("tableRow", QString("column2").toStdString(), message.msg.toStdString());
-            l_merger.paste("tableRow");
+            QStringList rowValues;
+            rowValues << message.offset;
+            rowValues << message.msg;
+            l_table->appendRow(rowValues);
             //导出进度信号
             sigProgress(row + 1, jList.count() + end);
         }
         //保存，把拼好的xml写入文件中
-        QString fileNamex = fileName + "x";
-
-        QFile rsNameFile(fileName) ;
-        if (rsNameFile.exists()) {
-            rsNameFile.remove();
+        if (!writer.save(fileName)) {
+            qCWarning(logApp) << "export docx save file failed";
+            emit sigResult(false);
+            emit sigError(QString("export error: save file failed"));
+            return false;
         }
-        l_merger.save(fileNamex.toStdString());
-        QFile(fileNamex).rename(fileName);
 
     } catch (const QString &ErrorStr) {
         //捕获到异常，导出失败，发出失败信号
@@ -2122,20 +2045,12 @@ bool LogExportThread::exportToDoc(const QString &fileName, const QList<LOG_MSG_N
 {
 
     try {
-        QString tempdir = "/usr/share/deepin-log-viewer/DocxTemplate/4column.dfw";
-        if (!QFile(tempdir).exists()) {
-            qCWarning(logApp) << "export docx template is not exisits";
-            return  false;
-        }
-
-        DocxFactory:: WordProcessingMerger &l_merger = DocxFactory:: WordProcessingMerger::getInstance();
-        l_merger.load(tempdir.toStdString());
+        DocxWriter writer;
+        DocxTable *l_table = writer.addTable(1, labels.count());
         //往表头中添加表头描述，表头为第一行，数据则在下面
         for (int col = 0; col < labels.count(); ++col) {
-            l_merger.setClipboardValue("tableRow", QString("column%1").arg(col + 1).toStdString(), labels.at(col).toStdString());
-
+            l_table->cell(0, col)->addText(labels.at(col));
         }
-        l_merger.paste("tableRow");
         //计算导出进度条最后一段的长度，因为最后写入文件那一段没有进度，所以预先留出一段进度
         int end = static_cast<int>(jList.count() * 0.1 > 5 ? jList.count() * 0.1 : 5);
         for (int row = 0; row < jList.count(); ++row) {
@@ -2144,23 +2059,22 @@ bool LogExportThread::exportToDoc(const QString &fileName, const QList<LOG_MSG_N
                 throw  QString(stopStr);
             }
             LOG_MSG_NORMAL message = jList.at(row);
-            l_merger.setClipboardValue("tableRow", QString("column1").toStdString(), message.eventType.toStdString());
-            l_merger.setClipboardValue("tableRow", QString("column2").toStdString(), message.userName.toStdString());
-            l_merger.setClipboardValue("tableRow", QString("column3").toStdString(), message.dateTime.toStdString());
-            l_merger.setClipboardValue("tableRow", QString("column4").toStdString(), message.msg.toStdString());
-            l_merger.paste("tableRow");
+            QStringList rowValues;
+            rowValues << message.eventType;
+            rowValues << message.userName;
+            rowValues << message.dateTime;
+            rowValues << message.msg;
+            l_table->appendRow(rowValues);
             //导出进度信号
             sigProgress(row + 1, jList.count() + end);
         }
         //保存，把拼好的xml写入文件中
-        QString fileNamex = fileName + "x";
-
-        QFile rsNameFile(fileName) ;
-        if (rsNameFile.exists()) {
-            rsNameFile.remove();
+        if (!writer.save(fileName)) {
+            qCWarning(logApp) << "export docx save file failed";
+            emit sigResult(false);
+            emit sigError(QString("export error: save file failed"));
+            return false;
         }
-        l_merger.save(fileNamex.toStdString());
-        QFile(fileNamex).rename(fileName);
 
     } catch (const QString &ErrorStr) {
         //捕获到异常，导出失败，发出失败信号
@@ -2200,20 +2114,12 @@ bool LogExportThread::exportToDoc(const QString &fileName, const QList<LOG_MSG_K
 {
 
     try {
-        QString tempdir = "/usr/share/deepin-log-viewer/DocxTemplate/1column.dfw";
-        if (!QFile(tempdir).exists()) {
-            qCWarning(logApp) << "export docx template is not exisits";
-            return  false;
-        }
-
-        DocxFactory:: WordProcessingMerger &l_merger = DocxFactory:: WordProcessingMerger::getInstance();
-        l_merger.load(tempdir.toStdString());
+        DocxWriter writer;
+        DocxTable *l_table = writer.addTable(1, labels.count());
         //往表头中添加表头描述，表头为第一行，数据则在下面
         for (int col = 0; col < labels.count(); ++col) {
-            l_merger.setClipboardValue("tableRow", QString("column%1").arg(col + 1).toStdString(), labels.at(col).toStdString());
-
+            l_table->cell(0, col)->addText(labels.at(col));
         }
-        l_merger.paste("tableRow");
         //计算导出进度条最后一段的长度，因为最后写入文件那一段没有进度，所以预先留出一段进度
         int end = static_cast<int>(jList.count() * 0.1 > 5 ? jList.count() * 0.1 : 5);
         for (int row = 0; row < jList.count(); ++row) {
@@ -2222,20 +2128,19 @@ bool LogExportThread::exportToDoc(const QString &fileName, const QList<LOG_MSG_K
                 throw  QString(stopStr);
             }
             LOG_MSG_KWIN message = jList.at(row);
-            l_merger.setClipboardValue("tableRow", QString("column1").toStdString(), message.msg.toStdString());
-            l_merger.paste("tableRow");
+            QStringList rowValues;
+            rowValues << message.msg;
+            l_table->appendRow(rowValues);
             //导出进度信号
             sigProgress(row + 1, jList.count() + end);
         }
         //保存，把拼好的xml写入文件中
-        QString fileNamex = fileName + "x";
-
-        QFile rsNameFile(fileName) ;
-        if (rsNameFile.exists()) {
-            rsNameFile.remove();
+        if (!writer.save(fileName)) {
+            qCWarning(logApp) << "export docx save file failed";
+            emit sigResult(false);
+            emit sigError(QString("export error: save file failed"));
+            return false;
         }
-        l_merger.save(fileNamex.toStdString());
-        QFile(fileNamex).rename(fileName);
 
     } catch (const QString &ErrorStr) {
         //捕获到异常，导出失败，发出失败信号
@@ -2267,19 +2172,12 @@ bool LogExportThread::exportToDoc(const QString &fileName, const QList<LOG_MSG_K
 bool LogExportThread::exportToDoc(const QString &fileName, const QList<LOG_MSG_DNF> &jList, const QStringList &labels)
 {
     try {
-        QString tempdir = "/usr/share/deepin-log-viewer/DocxTemplate/1column.dfw";
-        if (!QFile(tempdir).exists()) {
-            qCWarning(logApp) << "export docx template is not exisits";
-            return false;
-        }
-
-        DocxFactory::WordProcessingMerger &l_merger = DocxFactory::WordProcessingMerger::getInstance();
-        l_merger.load(tempdir.toStdString());
+        DocxWriter writer;
+        DocxTable *l_table = writer.addTable(1, labels.count());
         //往表头中添加表头描述，表头为第一行，数据则在下面
         for (int col = 0; col < labels.count(); ++col) {
-            l_merger.setClipboardValue("tableRow", QString("column%1").arg(col + 1).toStdString(), labels.at(col).toStdString());
+            l_table->cell(0, col)->addText(labels.at(col));
         }
-        l_merger.paste("tableRow");
         //计算导出进度条最后一段的长度，因为最后写入文件那一段没有进度，所以预先留出一段进度
         int end = static_cast<int>(jList.count() * 0.1 > 5 ? jList.count() * 0.1 : 5);
         for (int row = 0; row < jList.count(); ++row) {
@@ -2288,20 +2186,19 @@ bool LogExportThread::exportToDoc(const QString &fileName, const QList<LOG_MSG_D
                 throw QString(stopStr);
             }
             LOG_MSG_DNF message = jList.at(row);
-            l_merger.setClipboardValue("tableRow", QString("column1").toStdString(), message.msg.toStdString());
-            l_merger.paste("tableRow");
+            QStringList rowValues;
+            rowValues << message.msg;
+            l_table->appendRow(rowValues);
             //导出进度信号
             sigProgress(row + 1, jList.count() + end);
         }
         //保存，把拼好的xml写入文件中
-        QString fileNamex = fileName + "x";
-
-        QFile rsNameFile(fileName);
-        if (rsNameFile.exists()) {
-            rsNameFile.remove();
+        if (!writer.save(fileName)) {
+            qCWarning(logApp) << "export docx save file failed";
+            emit sigResult(false);
+            emit sigError(QString("export error: save file failed"));
+            return false;
         }
-        l_merger.save(fileNamex.toStdString());
-        QFile(fileNamex).rename(fileName);
 
     } catch (const QString &ErrorStr) {
         //捕获到异常，导出失败，发出失败信号
@@ -2334,19 +2231,12 @@ bool LogExportThread::exportToDoc(const QString &fileName, const QList<LOG_MSG_A
 {
     try {
         //认证日志有4个字段，使用4列模板
-        QString tempdir = "/usr/share/deepin-log-viewer/DocxTemplate/4column.dfw";
-        if (!QFile(tempdir).exists()) {
-            qCWarning(logApp) << "export docx template is not exisits";
-            return false;
-        }
-
-        DocxFactory::WordProcessingMerger &l_merger = DocxFactory::WordProcessingMerger::getInstance();
-        l_merger.load(tempdir.toStdString());
+        DocxWriter writer;
+        DocxTable *l_table = writer.addTable(1, labels.count());
         //往表头中添加表头描述，表头为第一行，数据则在下面
         for (int col = 0; col < labels.count(); ++col) {
-            l_merger.setClipboardValue("tableRow", QString("column%1").arg(col + 1).toStdString(), labels.at(col).toStdString());
+            l_table->cell(0, col)->addText(labels.at(col));
         }
-        l_merger.paste("tableRow");
         //计算导出进度条最后一段的长度，因为最后写入文件那一段没有进度，所以预先留出一段进度
         int end = static_cast<int>(jList.count() * 0.1 > 5 ? jList.count() * 0.1 : 5);
         for (int row = 0; row < jList.count(); ++row) {
@@ -2355,23 +2245,22 @@ bool LogExportThread::exportToDoc(const QString &fileName, const QList<LOG_MSG_A
                 throw  QString(stopStr);
             }
             LOG_MSG_AUTH message = jList.at(row);
-            l_merger.setClipboardValue("tableRow", QString("column1").toStdString(), message.dateTime.toStdString());
-            l_merger.setClipboardValue("tableRow", QString("column2").toStdString(), message.hostName.toStdString());
-            l_merger.setClipboardValue("tableRow", QString("column3").toStdString(), message.processName.toStdString());
-            l_merger.setClipboardValue("tableRow", QString("column4").toStdString(), message.msg.toStdString());
-            l_merger.paste("tableRow");
+            QStringList rowValues;
+            rowValues << message.dateTime;
+            rowValues << message.hostName;
+            rowValues << message.processName;
+            rowValues << message.msg;
+            l_table->appendRow(rowValues);
             //导出进度信号
             sigProgress(row + 1, jList.count() + end);
         }
         //保存，把拼好的xml写入文件中
-        QString fileNamex = fileName + "x";
-
-        QFile rsNameFile(fileName);
-        if (rsNameFile.exists()) {
-            rsNameFile.remove();
+        if (!writer.save(fileName)) {
+            qCWarning(logApp) << "export docx save file failed";
+            emit sigResult(false);
+            emit sigError(QString("export error: save file failed"));
+            return false;
         }
-        l_merger.save(fileNamex.toStdString());
-        QFile(fileNamex).rename(fileName);
 
     } catch (const QString &ErrorStr) {
         //捕获到异常，导出失败，发出失败信号
@@ -2403,19 +2292,12 @@ bool LogExportThread::exportToDoc(const QString &fileName, const QList<LOG_MSG_A
 bool LogExportThread::exportToDoc(const QString &fileName, const QList<LOG_MSG_DMESG> &jList, const QStringList &labels)
 {
     try {
-        QString tempdir = "/usr/share/deepin-log-viewer/DocxTemplate/1column.dfw";
-        if (!QFile(tempdir).exists()) {
-            qCWarning(logApp) << "export docx template is not exisits";
-            return false;
-        }
-
-        DocxFactory::WordProcessingMerger &l_merger = DocxFactory::WordProcessingMerger::getInstance();
-        l_merger.load(tempdir.toStdString());
+        DocxWriter writer;
+        DocxTable *l_table = writer.addTable(1, labels.count());
         //往表头中添加表头描述，表头为第一行，数据则在下面
         for (int col = 0; col < labels.count(); ++col) {
-            l_merger.setClipboardValue("tableRow", QString("column%1").arg(col + 1).toStdString(), labels.at(col).toStdString());
+            l_table->cell(0, col)->addText(labels.at(col));
         }
-        l_merger.paste("tableRow");
         //计算导出进度条最后一段的长度，因为最后写入文件那一段没有进度，所以预先留出一段进度
         int end = static_cast<int>(jList.count() * 0.1 > 5 ? jList.count() * 0.1 : 5);
         for (int row = 0; row < jList.count(); ++row) {
@@ -2424,20 +2306,19 @@ bool LogExportThread::exportToDoc(const QString &fileName, const QList<LOG_MSG_D
                 throw QString(stopStr);
             }
             LOG_MSG_DMESG message = jList.at(row);
-            l_merger.setClipboardValue("tableRow", QString("column1").toStdString(), message.msg.toStdString());
-            l_merger.paste("tableRow");
+            QStringList rowValues;
+            rowValues << message.msg;
+            l_table->appendRow(rowValues);
             //导出进度信号
             sigProgress(row + 1, jList.count() + end);
         }
         //保存，把拼好的xml写入文件中
-        QString fileNamex = fileName + "x";
-
-        QFile rsNameFile(fileName);
-        if (rsNameFile.exists()) {
-            rsNameFile.remove();
+        if (!writer.save(fileName)) {
+            qCWarning(logApp) << "export docx save file failed";
+            emit sigResult(false);
+            emit sigError(QString("export error: save file failed"));
+            return false;
         }
-        l_merger.save(fileNamex.toStdString());
-        QFile(fileNamex).rename(fileName);
 
     } catch (const QString &ErrorStr) {
         //捕获到异常，导出失败，发出失败信号
@@ -2469,20 +2350,12 @@ bool LogExportThread::exportToDoc(const QString &fileName, const QList<LOG_MSG_D
 bool LogExportThread::exportToDoc(const QString &fileName, const QList<LOG_MSG_AUDIT> &jList, const QStringList &labels)
 {
     try {
-        QString tempdir = "/usr/share/deepin-log-viewer/DocxTemplate/5column.dfw";
-        if (!QFile(tempdir).exists()) {
-            qCWarning(logApp) << "export docx template is not exisits";
-            return  false;
-        }
-
-        DocxFactory:: WordProcessingMerger &l_merger = DocxFactory:: WordProcessingMerger::getInstance();
-        l_merger.load(tempdir.toStdString());
+        DocxWriter writer;
+        DocxTable *l_table = writer.addTable(1, labels.count());
         //往表头中添加表头描述，表头为第一行，数据则在下面
         for (int col = 0; col < labels.count(); ++col) {
-            l_merger.setClipboardValue("tableRow", QString("column%1").arg(col + 1).toStdString(), labels.at(col).toStdString());
-
+            l_table->cell(0, col)->addText(labels.at(col));
         }
-        l_merger.paste("tableRow");
         //计算导出进度条最后一段的长度，因为最后写入文件那一段没有进度，所以预先留出一段进度
         int end = static_cast<int>(jList.count() * 0.1 > 5 ? jList.count() * 0.1 : 5);
         for (int row = 0; row < jList.count(); ++row) {
@@ -2491,24 +2364,23 @@ bool LogExportThread::exportToDoc(const QString &fileName, const QList<LOG_MSG_A
                 throw  QString(stopStr);
             }
             LOG_MSG_AUDIT message = jList.at(row);
-            l_merger.setClipboardValue("tableRow", QString("column1").toStdString(), message.eventType.toStdString());
-            l_merger.setClipboardValue("tableRow", QString("column2").toStdString(), message.dateTime.toStdString());
-            l_merger.setClipboardValue("tableRow", QString("column3").toStdString(), message.processName.toStdString());
-            l_merger.setClipboardValue("tableRow", QString("column4").toStdString(), message.status.toStdString());
-            l_merger.setClipboardValue("tableRow", QString("column5").toStdString(), message.msg.toStdString());
-            l_merger.paste("tableRow");
+            QStringList rowValues;
+            rowValues << message.eventType;
+            rowValues << message.dateTime;
+            rowValues << message.processName;
+            rowValues << message.status;
+            rowValues << message.msg;
+            l_table->appendRow(rowValues);
             //导出进度信号
             sigProgress(row + 1, jList.count() + end);
         }
         //保存，把拼好的xml写入文件中
-        QString fileNamex = fileName + "x";
-
-        QFile rsNameFile(fileName) ;
-        if (rsNameFile.exists()) {
-            rsNameFile.remove();
+        if (!writer.save(fileName)) {
+            qCWarning(logApp) << "export docx save file failed";
+            emit sigResult(false);
+            emit sigError(QString("export error: save file failed"));
+            return false;
         }
-        l_merger.save(fileNamex.toStdString());
-        QFile(fileNamex).rename(fileName);
 
     } catch (const QString &ErrorStr) {
         //捕获到异常，导出失败，发出失败信号
@@ -3547,15 +3419,13 @@ bool LogExportThread::exportToHtml(const QString &fileName, const QList<LOG_MSG_
 bool LogExportThread::exportToXls(const QString &fileName, const QList<QString> &jList, const QStringList &labels, LOG_FLAG iFlag)
 {
     try {
-        auto currentXlsRow = 0;
-        lxw_workbook  *workbook  = workbook_new(fileName.toStdString().c_str());
-        lxw_worksheet *worksheet = workbook_add_worksheet(workbook, nullptr);
-        lxw_format *format = workbook_add_format(workbook);
-        format_set_bold(format);
+        XlsxWriter writer;
+        XlsxFormat headerFormat;
+        headerFormat.setFontBold(true);
         for (int col = 0; col < labels.count(); ++col) {
-            worksheet_write_string(worksheet, static_cast<lxw_row_t>(currentXlsRow), static_cast<lxw_col_t>(col), labels.at(col).toStdString().c_str(), format);
+            writer.write(1, col + 1, labels.at(col), headerFormat);
         }
-        ++currentXlsRow;
+        auto currentXlsRow = 1;
         int end = static_cast<int>(jList.count() * 0.1 > 5 ? jList.count() * 0.1 : 5);
 
         for (int row = 0; row < jList.count() ; ++row) {
@@ -3567,19 +3437,19 @@ bool LogExportThread::exportToXls(const QString &fileName, const QList<QString> 
             int col = 0;
 
             if (iFlag == JOURNAL) {
-                worksheet_write_string(worksheet, static_cast<lxw_row_t>(currentXlsRow), static_cast<lxw_col_t>(col++), message.level.toStdString().c_str(), nullptr);
-                worksheet_write_string(worksheet, static_cast<lxw_row_t>(currentXlsRow), static_cast<lxw_col_t>(col++), message.daemonName.toStdString().c_str(), nullptr);
-                worksheet_write_string(worksheet, static_cast<lxw_row_t>(currentXlsRow), static_cast<lxw_col_t>(col++), message.dateTime.toStdString().c_str(), nullptr);
-                worksheet_write_string(worksheet, static_cast<lxw_row_t>(currentXlsRow), static_cast<lxw_col_t>(col++), message.msg.toStdString().c_str(), nullptr);
-                worksheet_write_string(worksheet, static_cast<lxw_row_t>(currentXlsRow), static_cast<lxw_col_t>(col++), message.hostName.toStdString().c_str(), nullptr);
-                worksheet_write_string(worksheet, static_cast<lxw_row_t>(currentXlsRow), static_cast<lxw_col_t>(col++), message.daemonId.toStdString().c_str(), nullptr);
+                writer.write(currentXlsRow + 1, ++col, message.level);
+                writer.write(currentXlsRow + 1, ++col, message.daemonName);
+                writer.write(currentXlsRow + 1, ++col, message.dateTime);
+                writer.write(currentXlsRow + 1, ++col, message.msg);
+                writer.write(currentXlsRow + 1, ++col, message.hostName);
+                writer.write(currentXlsRow + 1, ++col, message.daemonId);
             } else if (iFlag == KERN) {
-                worksheet_write_string(worksheet, static_cast<lxw_row_t>(currentXlsRow), static_cast<lxw_col_t>(col++), message.dateTime.toStdString().c_str(), nullptr);
-                worksheet_write_string(worksheet, static_cast<lxw_row_t>(currentXlsRow), static_cast<lxw_col_t>(col++), message.hostName.toStdString().c_str(), nullptr);
-                worksheet_write_string(worksheet, static_cast<lxw_row_t>(currentXlsRow), static_cast<lxw_col_t>(col++), message.daemonName.toStdString().c_str(), nullptr);
-                worksheet_write_string(worksheet, static_cast<lxw_row_t>(currentXlsRow), static_cast<lxw_col_t>(col++), message.msg.toStdString().c_str(), nullptr);
+                writer.write(currentXlsRow + 1, ++col, message.dateTime);
+                writer.write(currentXlsRow + 1, ++col, message.hostName);
+                writer.write(currentXlsRow + 1, ++col, message.daemonName);
+                writer.write(currentXlsRow + 1, ++col, message.msg);
             } else if (iFlag == Kwin) {
-                worksheet_write_string(worksheet, static_cast<lxw_row_t>(currentXlsRow), static_cast<lxw_col_t>(col++), message.msg.toStdString().c_str(), nullptr);
+                writer.write(currentXlsRow + 1, ++col, message.msg);
             }
 
             ++currentXlsRow;
@@ -3587,7 +3457,12 @@ bool LogExportThread::exportToXls(const QString &fileName, const QList<QString> 
         }
 
 
-        workbook_close(workbook);
+        if (!writer.saveAs(fileName)) {
+            qCWarning(logApp) << "export xls save file failed";
+            emit sigResult(false);
+            emit sigError(QString("export error: save file failed"));
+            return false;
+        }
         malloc_trim(0);
         sigProgress(100, 100);
     } catch (const QString &ErrorStr) {
@@ -3615,15 +3490,13 @@ bool LogExportThread::exportToXls(const QString &fileName, const QList<LOG_MSG_J
                                   const QStringList &labels, LOG_FLAG iFlag)
 {
     try {
-        auto currentXlsRow = 0;
-        lxw_workbook  *workbook  = workbook_new(fileName.toStdString().c_str());
-        lxw_worksheet *worksheet = workbook_add_worksheet(workbook, nullptr);
-        lxw_format *format = workbook_add_format(workbook);
-        format_set_bold(format);
+        XlsxWriter writer;
+        XlsxFormat headerFormat;
+        headerFormat.setFontBold(true);
         for (int col = 0; col < labels.count(); ++col) {
-            worksheet_write_string(worksheet, static_cast<lxw_row_t>(currentXlsRow), static_cast<lxw_col_t>(col), labels.at(col).toStdString().c_str(), format);
+            writer.write(1, col + 1, labels.at(col), headerFormat);
         }
-        ++currentXlsRow;
+        auto currentXlsRow = 1;
         int end = static_cast<int>(jList.count() * 0.1 > 5 ? jList.count() * 0.1 : 5);
 
         for (int row = 0; row < jList.count() ; ++row) {
@@ -3634,17 +3507,17 @@ bool LogExportThread::exportToXls(const QString &fileName, const QList<LOG_MSG_J
             int col = 0;
 
             if (iFlag == JOURNAL) {
-                worksheet_write_string(worksheet, static_cast<lxw_row_t>(currentXlsRow), static_cast<lxw_col_t>(col++), message.level.toStdString().c_str(), nullptr);
-                worksheet_write_string(worksheet, static_cast<lxw_row_t>(currentXlsRow), static_cast<lxw_col_t>(col++), message.daemonName.toStdString().c_str(), nullptr);
-                worksheet_write_string(worksheet, static_cast<lxw_row_t>(currentXlsRow), static_cast<lxw_col_t>(col++), message.dateTime.toStdString().c_str(), nullptr);
-                worksheet_write_string(worksheet, static_cast<lxw_row_t>(currentXlsRow), static_cast<lxw_col_t>(col++), message.msg.toStdString().c_str(), nullptr);
-                worksheet_write_string(worksheet, static_cast<lxw_row_t>(currentXlsRow), static_cast<lxw_col_t>(col++), message.hostName.toStdString().c_str(), nullptr);
-                worksheet_write_string(worksheet, static_cast<lxw_row_t>(currentXlsRow), static_cast<lxw_col_t>(col++), message.daemonId.toStdString().c_str(), nullptr);
+                writer.write(currentXlsRow + 1, ++col, message.level);
+                writer.write(currentXlsRow + 1, ++col, message.daemonName);
+                writer.write(currentXlsRow + 1, ++col, message.dateTime);
+                writer.write(currentXlsRow + 1, ++col, message.msg);
+                writer.write(currentXlsRow + 1, ++col, message.hostName);
+                writer.write(currentXlsRow + 1, ++col, message.daemonId);
             } else if (iFlag == KERN) {
-                worksheet_write_string(worksheet, static_cast<lxw_row_t>(currentXlsRow), static_cast<lxw_col_t>(col++), message.dateTime.toStdString().c_str(), nullptr);
-                worksheet_write_string(worksheet, static_cast<lxw_row_t>(currentXlsRow), static_cast<lxw_col_t>(col++), message.hostName.toStdString().c_str(), nullptr);
-                worksheet_write_string(worksheet, static_cast<lxw_row_t>(currentXlsRow), static_cast<lxw_col_t>(col++), message.daemonName.toStdString().c_str(), nullptr);
-                worksheet_write_string(worksheet, static_cast<lxw_row_t>(currentXlsRow), static_cast<lxw_col_t>(col++), message.msg.toStdString().c_str(), nullptr);
+                writer.write(currentXlsRow + 1, ++col, message.dateTime);
+                writer.write(currentXlsRow + 1, ++col, message.hostName);
+                writer.write(currentXlsRow + 1, ++col, message.daemonName);
+                writer.write(currentXlsRow + 1, ++col, message.msg);
             }
 
             ++currentXlsRow;
@@ -3652,7 +3525,12 @@ bool LogExportThread::exportToXls(const QString &fileName, const QList<LOG_MSG_J
         }
 
 
-        workbook_close(workbook);
+        if (!writer.saveAs(fileName)) {
+            qCWarning(logApp) << "export xls save file failed";
+            emit sigResult(false);
+            emit sigError(QString("export error: save file failed"));
+            return false;
+        }
         malloc_trim(0);
         sigProgress(100, 100);
     } catch (const QString &ErrorStr) {
@@ -3679,15 +3557,13 @@ bool LogExportThread::exportToXls(const QString &fileName, const QList<LOG_MSG_J
 bool LogExportThread::exportToXls(const QString &fileName, const QList<LOG_MSG_APPLICATOIN> &jList, const QStringList &labels, QString &iAppName)
 {
     try {
-        auto currentXlsRow = 0;
-        lxw_workbook  *workbook  = workbook_new(fileName.toStdString().c_str());
-        lxw_worksheet *worksheet = workbook_add_worksheet(workbook, nullptr);
-        lxw_format *format = workbook_add_format(workbook);
-        format_set_bold(format);
+        XlsxWriter writer;
+        XlsxFormat headerFormat;
+        headerFormat.setFontBold(true);
         for (int col = 0; col < labels.count(); ++col) {
-            worksheet_write_string(worksheet, static_cast<lxw_row_t>(currentXlsRow), static_cast<lxw_col_t>(col), labels.at(col).toStdString().c_str(), format);
+            writer.write(1, col + 1, labels.at(col), headerFormat);
         }
-        ++currentXlsRow;
+        auto currentXlsRow = 1;
         int end = static_cast<int>(jList.count() * 0.1 > 5 ? jList.count() * 0.1 : 5);
 
         for (int row = 0; row < jList.count() ; ++row) {
@@ -3696,16 +3572,21 @@ bool LogExportThread::exportToXls(const QString &fileName, const QList<LOG_MSG_A
             }
             LOG_MSG_APPLICATOIN message = jList.at(row);
             int col = 0;
-            worksheet_write_string(worksheet, static_cast<lxw_row_t>(currentXlsRow), static_cast<lxw_col_t>(col++), strTranslate(message.level).toStdString().c_str(), nullptr);
-            worksheet_write_string(worksheet, static_cast<lxw_row_t>(currentXlsRow), static_cast<lxw_col_t>(col++), message.dateTime.toStdString().c_str(), nullptr);
-            worksheet_write_string(worksheet, static_cast<lxw_row_t>(currentXlsRow), static_cast<lxw_col_t>(col++), iAppName.toStdString().c_str(), nullptr);
-            worksheet_write_string(worksheet, static_cast<lxw_row_t>(currentXlsRow), static_cast<lxw_col_t>(col++), message.msg.toStdString().c_str(), nullptr);
+            writer.write(currentXlsRow + 1, ++col, strTranslate(message.level));
+            writer.write(currentXlsRow + 1, ++col, message.dateTime);
+            writer.write(currentXlsRow + 1, ++col, iAppName);
+            writer.write(currentXlsRow + 1, ++col, message.msg);
             ++currentXlsRow;
             sigProgress(row + 1, jList.count() + end);
         }
 
 
-        workbook_close(workbook);
+        if (!writer.saveAs(fileName)) {
+            qCWarning(logApp) << "export xls save file failed";
+            emit sigResult(false);
+            emit sigError(QString("export error: save file failed"));
+            return false;
+        }
         malloc_trim(0);
         sigProgress(100, 100);
     } catch (const QString &ErrorStr) {
@@ -3731,15 +3612,13 @@ bool LogExportThread::exportToXls(const QString &fileName, const QList<LOG_MSG_A
 bool LogExportThread::exportToXls(const QString &fileName, const QList<LOG_MSG_DPKG> &jList, const QStringList &labels)
 {
     try {
-        auto currentXlsRow = 0;
-        lxw_workbook  *workbook  = workbook_new(fileName.toStdString().c_str());
-        lxw_worksheet *worksheet = workbook_add_worksheet(workbook, nullptr);
-        lxw_format *format = workbook_add_format(workbook);
-        format_set_bold(format);
+        XlsxWriter writer;
+        XlsxFormat headerFormat;
+        headerFormat.setFontBold(true);
         for (int col = 0; col < labels.count(); ++col) {
-            worksheet_write_string(worksheet, static_cast<lxw_row_t>(currentXlsRow), static_cast<lxw_col_t>(col), labels.at(col).toStdString().c_str(), format);
+            writer.write(1, col + 1, labels.at(col), headerFormat);
         }
-        ++currentXlsRow;
+        auto currentXlsRow = 1;
         int end = static_cast<int>(jList.count() * 0.1 > 5 ? jList.count() * 0.1 : 5);
 
         for (int row = 0; row < jList.count() ; ++row) {
@@ -3748,15 +3627,20 @@ bool LogExportThread::exportToXls(const QString &fileName, const QList<LOG_MSG_D
             }
             LOG_MSG_DPKG message = jList.at(row);
             int col = 0;
-            worksheet_write_string(worksheet, static_cast<lxw_row_t>(currentXlsRow), static_cast<lxw_col_t>(col++), message.dateTime.toStdString().c_str(), nullptr);
-            worksheet_write_string(worksheet, static_cast<lxw_row_t>(currentXlsRow), static_cast<lxw_col_t>(col++), message.msg.toStdString().c_str(), nullptr);
-            worksheet_write_string(worksheet, static_cast<lxw_row_t>(currentXlsRow), static_cast<lxw_col_t>(col++), message.action.toStdString().c_str(), nullptr);
+            writer.write(currentXlsRow + 1, ++col, message.dateTime);
+            writer.write(currentXlsRow + 1, ++col, message.msg);
+            writer.write(currentXlsRow + 1, ++col, message.action);
             ++currentXlsRow;
             sigProgress(row + 1, jList.count() + end);
         }
 
 
-        workbook_close(workbook);
+        if (!writer.saveAs(fileName)) {
+            qCWarning(logApp) << "export xls save file failed";
+            emit sigResult(false);
+            emit sigError(QString("export error: save file failed"));
+            return false;
+        }
         malloc_trim(0);
         sigProgress(100, 100);
     } catch (const QString &ErrorStr) {
@@ -3781,15 +3665,13 @@ bool LogExportThread::exportToXls(const QString &fileName, const QList<LOG_MSG_D
 bool LogExportThread::exportToXls(const QString &fileName, const QList<LOG_MSG_BOOT> &jList, const QStringList &labels)
 {
     try {
-        auto currentXlsRow = 0;
-        lxw_workbook  *workbook  = workbook_new(fileName.toStdString().c_str());
-        lxw_worksheet *worksheet = workbook_add_worksheet(workbook, nullptr);
-        lxw_format *format = workbook_add_format(workbook);
-        format_set_bold(format);
+        XlsxWriter writer;
+        XlsxFormat headerFormat;
+        headerFormat.setFontBold(true);
         for (int col = 0; col < labels.count(); ++col) {
-            worksheet_write_string(worksheet, static_cast<lxw_row_t>(currentXlsRow), static_cast<lxw_col_t>(col), labels.at(col).toStdString().c_str(), format);
+            writer.write(1, col + 1, labels.at(col), headerFormat);
         }
-        ++currentXlsRow;
+        auto currentXlsRow = 1;
         int end = static_cast<int>(jList.count() * 0.1 > 5 ? jList.count() * 0.1 : 5);
 
         for (int row = 0; row < jList.count() ; ++row) {
@@ -3798,14 +3680,19 @@ bool LogExportThread::exportToXls(const QString &fileName, const QList<LOG_MSG_B
             }
             LOG_MSG_BOOT message = jList.at(row);
             int col = 0;
-            worksheet_write_string(worksheet, static_cast<lxw_row_t>(currentXlsRow), static_cast<lxw_col_t>(col++), message.status.toStdString().c_str(), nullptr);
-            worksheet_write_string(worksheet, static_cast<lxw_row_t>(currentXlsRow), static_cast<lxw_col_t>(col++), message.msg.toStdString().c_str(), nullptr);
+            writer.write(currentXlsRow + 1, ++col, message.status);
+            writer.write(currentXlsRow + 1, ++col, message.msg);
             ++currentXlsRow;
             sigProgress(row + 1, jList.count() + end);
         }
 
 
-        workbook_close(workbook);
+        if (!writer.saveAs(fileName)) {
+            qCWarning(logApp) << "export xls save file failed";
+            emit sigResult(false);
+            emit sigError(QString("export error: save file failed"));
+            return false;
+        }
         malloc_trim(0);
         sigProgress(100, 100);
     } catch (const QString &ErrorStr) {
@@ -3830,15 +3717,13 @@ bool LogExportThread::exportToXls(const QString &fileName, const QList<LOG_MSG_B
 bool LogExportThread::exportToXls(const QString &fileName, const QList<LOG_MSG_XORG> &jList, const QStringList &labels)
 {
     try {
-        auto currentXlsRow = 0;
-        lxw_workbook  *workbook  = workbook_new(fileName.toStdString().c_str());
-        lxw_worksheet *worksheet = workbook_add_worksheet(workbook, nullptr);
-        lxw_format *format = workbook_add_format(workbook);
-        format_set_bold(format);
+        XlsxWriter writer;
+        XlsxFormat headerFormat;
+        headerFormat.setFontBold(true);
         for (int col = 0; col < labels.count(); ++col) {
-            worksheet_write_string(worksheet, static_cast<lxw_row_t>(currentXlsRow), static_cast<lxw_col_t>(col), labels.at(col).toStdString().c_str(), format);
+            writer.write(1, col + 1, labels.at(col), headerFormat);
         }
-        ++currentXlsRow;
+        auto currentXlsRow = 1;
         int end = static_cast<int>(jList.count() * 0.1 > 5 ? jList.count() * 0.1 : 5);
 
         for (int row = 0; row < jList.count() ; ++row) {
@@ -3847,14 +3732,19 @@ bool LogExportThread::exportToXls(const QString &fileName, const QList<LOG_MSG_X
             }
             LOG_MSG_XORG message = jList.at(row);
             int col = 0;
-            worksheet_write_string(worksheet, static_cast<lxw_row_t>(currentXlsRow), static_cast<lxw_col_t>(col++), message.offset.toStdString().c_str(), nullptr);
-            worksheet_write_string(worksheet, static_cast<lxw_row_t>(currentXlsRow), static_cast<lxw_col_t>(col++), message.msg.toStdString().c_str(), nullptr);
+            writer.write(currentXlsRow + 1, ++col, message.offset);
+            writer.write(currentXlsRow + 1, ++col, message.msg);
             ++currentXlsRow;
             sigProgress(row + 1, jList.count() + end);
         }
 
 
-        workbook_close(workbook);
+        if (!writer.saveAs(fileName)) {
+            qCWarning(logApp) << "export xls save file failed";
+            emit sigResult(false);
+            emit sigError(QString("export error: save file failed"));
+            return false;
+        }
         malloc_trim(0);
         sigProgress(100, 100);
     } catch (const QString &ErrorStr) {
@@ -3879,15 +3769,13 @@ bool LogExportThread::exportToXls(const QString &fileName, const QList<LOG_MSG_X
 bool LogExportThread::exportToXls(const QString &fileName, const QList<LOG_MSG_NORMAL> &jList, const QStringList &labels)
 {
     try {
-        auto currentXlsRow = 0;
-        lxw_workbook  *workbook  = workbook_new(fileName.toStdString().c_str());
-        lxw_worksheet *worksheet = workbook_add_worksheet(workbook, nullptr);
-        lxw_format *format = workbook_add_format(workbook);
-        format_set_bold(format);
+        XlsxWriter writer;
+        XlsxFormat headerFormat;
+        headerFormat.setFontBold(true);
         for (int col = 0; col < labels.count(); ++col) {
-            worksheet_write_string(worksheet, static_cast<lxw_row_t>(currentXlsRow), static_cast<lxw_col_t>(col), labels.at(col).toStdString().c_str(), format);
+            writer.write(1, col + 1, labels.at(col), headerFormat);
         }
-        ++currentXlsRow;
+        auto currentXlsRow = 1;
         int end = static_cast<int>(jList.count() * 0.1 > 5 ? jList.count() * 0.1 : 5);
 
         for (int row = 0; row < jList.count() ; ++row) {
@@ -3896,16 +3784,21 @@ bool LogExportThread::exportToXls(const QString &fileName, const QList<LOG_MSG_N
             }
             LOG_MSG_NORMAL message = jList.at(row);
             int col = 0;
-            worksheet_write_string(worksheet, static_cast<lxw_row_t>(currentXlsRow), static_cast<lxw_col_t>(col++), message.eventType.toStdString().c_str(), nullptr);
-            worksheet_write_string(worksheet, static_cast<lxw_row_t>(currentXlsRow), static_cast<lxw_col_t>(col++), message.userName.toStdString().c_str(), nullptr);
-            worksheet_write_string(worksheet, static_cast<lxw_row_t>(currentXlsRow), static_cast<lxw_col_t>(col++), message.dateTime.toStdString().c_str(), nullptr);
-            worksheet_write_string(worksheet, static_cast<lxw_row_t>(currentXlsRow), static_cast<lxw_col_t>(col++), message.msg.toStdString().c_str(), nullptr);
+            writer.write(currentXlsRow + 1, ++col, message.eventType);
+            writer.write(currentXlsRow + 1, ++col, message.userName);
+            writer.write(currentXlsRow + 1, ++col, message.dateTime);
+            writer.write(currentXlsRow + 1, ++col, message.msg);
             ++currentXlsRow;
             sigProgress(row + 1, jList.count() + end);
         }
 
 
-        workbook_close(workbook);
+        if (!writer.saveAs(fileName)) {
+            qCWarning(logApp) << "export xls save file failed";
+            emit sigResult(false);
+            emit sigError(QString("export error: save file failed"));
+            return false;
+        }
         malloc_trim(0);
         sigProgress(100, 100);
     } catch (const QString &ErrorStr) {
@@ -3930,15 +3823,13 @@ bool LogExportThread::exportToXls(const QString &fileName, const QList<LOG_MSG_N
 bool LogExportThread::exportToXls(const QString &fileName, const QList<LOG_MSG_KWIN> &jList, const QStringList &labels)
 {
     try {
-        auto currentXlsRow = 0;
-        lxw_workbook  *workbook  = workbook_new(fileName.toStdString().c_str());
-        lxw_worksheet *worksheet = workbook_add_worksheet(workbook, nullptr);
-        lxw_format *format = workbook_add_format(workbook);
-        format_set_bold(format);
+        XlsxWriter writer;
+        XlsxFormat headerFormat;
+        headerFormat.setFontBold(true);
         for (int col = 0; col < labels.count(); ++col) {
-            worksheet_write_string(worksheet, static_cast<lxw_row_t>(currentXlsRow), static_cast<lxw_col_t>(col), labels.at(col).toStdString().c_str(), format);
+            writer.write(1, col + 1, labels.at(col), headerFormat);
         }
-        ++currentXlsRow;
+        auto currentXlsRow = 1;
         int end = static_cast<int>(jList.count() * 0.1 > 5 ? jList.count() * 0.1 : 5);
 
         for (int row = 0; row < jList.count() ; ++row) {
@@ -3947,13 +3838,18 @@ bool LogExportThread::exportToXls(const QString &fileName, const QList<LOG_MSG_K
             }
             LOG_MSG_KWIN message = jList.at(row);
             int col = 0;
-            worksheet_write_string(worksheet, static_cast<lxw_row_t>(currentXlsRow), static_cast<lxw_col_t>(col++), message.msg.toStdString().c_str(), nullptr);
+            writer.write(currentXlsRow + 1, ++col, message.msg);
             ++currentXlsRow;
             sigProgress(row + 1, jList.count() + end);
         }
 
 
-        workbook_close(workbook);
+        if (!writer.saveAs(fileName)) {
+            qCWarning(logApp) << "export xls save file failed";
+            emit sigResult(false);
+            emit sigError(QString("export error: save file failed"));
+            return false;
+        }
         malloc_trim(0);
         sigProgress(100, 100);
     } catch (const QString &ErrorStr) {
@@ -3971,15 +3867,13 @@ bool LogExportThread::exportToXls(const QString &fileName, const QList<LOG_MSG_K
 bool LogExportThread::exportToXls(const QString &fileName, const QList<LOG_MSG_DNF> &jList, const QStringList &labels)
 {
     try {
-        auto currentXlsRow = 0;
-        lxw_workbook *workbook = workbook_new(fileName.toStdString().c_str());
-        lxw_worksheet *worksheet = workbook_add_worksheet(workbook, nullptr);
-        lxw_format *format = workbook_add_format(workbook);
-        format_set_bold(format);
+        XlsxWriter writer;
+        XlsxFormat headerFormat;
+        headerFormat.setFontBold(true);
         for (int col = 0; col < labels.count(); ++col) {
-            worksheet_write_string(worksheet, static_cast<lxw_row_t>(currentXlsRow), static_cast<lxw_col_t>(col), labels.at(col).toStdString().c_str(), format);
+            writer.write(1, col + 1, labels.at(col), headerFormat);
         }
-        ++currentXlsRow;
+        auto currentXlsRow = 1;
         int end = static_cast<int>(jList.count() * 0.1 > 5 ? jList.count() * 0.1 : 5);
 
         for (int row = 0; row < jList.count(); ++row) {
@@ -3988,14 +3882,19 @@ bool LogExportThread::exportToXls(const QString &fileName, const QList<LOG_MSG_D
             }
             LOG_MSG_DNF message = jList.at(row);
             int col = 0;
-            worksheet_write_string(worksheet, static_cast<lxw_row_t>(currentXlsRow), static_cast<lxw_col_t>(col++), message.dateTime.toStdString().c_str(), nullptr);
-            worksheet_write_string(worksheet, static_cast<lxw_row_t>(currentXlsRow), static_cast<lxw_col_t>(col++), message.level.toStdString().c_str(), nullptr);
-            worksheet_write_string(worksheet, static_cast<lxw_row_t>(currentXlsRow), static_cast<lxw_col_t>(col++), message.msg.toStdString().c_str(), nullptr);
+            writer.write(currentXlsRow + 1, ++col, message.dateTime);
+            writer.write(currentXlsRow + 1, ++col, message.level);
+            writer.write(currentXlsRow + 1, ++col, message.msg);
             ++currentXlsRow;
             sigProgress(row + 1, jList.count() + end);
         }
 
-        workbook_close(workbook);
+        if (!writer.saveAs(fileName)) {
+            qCWarning(logApp) << "export xls save file failed";
+            emit sigResult(false);
+            emit sigError(QString("export error: save file failed"));
+            return false;
+        }
         malloc_trim(0);
         sigProgress(100, 100);
     } catch (const QString &ErrorStr) {
@@ -4013,15 +3912,13 @@ bool LogExportThread::exportToXls(const QString &fileName, const QList<LOG_MSG_D
 bool LogExportThread::exportToXls(const QString &fileName, const QList<LOG_MSG_DMESG> &jList, const QStringList &labels)
 {
     try {
-        auto currentXlsRow = 0;
-        lxw_workbook *workbook = workbook_new(fileName.toStdString().c_str());
-        lxw_worksheet *worksheet = workbook_add_worksheet(workbook, nullptr);
-        lxw_format *format = workbook_add_format(workbook);
-        format_set_bold(format);
+        XlsxWriter writer;
+        XlsxFormat headerFormat;
+        headerFormat.setFontBold(true);
         for (int col = 0; col < labels.count(); ++col) {
-            worksheet_write_string(worksheet, static_cast<lxw_row_t>(currentXlsRow), static_cast<lxw_col_t>(col), labels.at(col).toStdString().c_str(), format);
+            writer.write(1, col + 1, labels.at(col), headerFormat);
         }
-        ++currentXlsRow;
+        auto currentXlsRow = 1;
         int end = static_cast<int>(jList.count() * 0.1 > 5 ? jList.count() * 0.1 : 5);
 
         for (int row = 0; row < jList.count(); ++row) {
@@ -4030,14 +3927,19 @@ bool LogExportThread::exportToXls(const QString &fileName, const QList<LOG_MSG_D
             }
             LOG_MSG_DMESG message = jList.at(row);
             int col = 0;
-            worksheet_write_string(worksheet, static_cast<lxw_row_t>(currentXlsRow), static_cast<lxw_col_t>(col++), message.dateTime.toStdString().c_str(), nullptr);
-            worksheet_write_string(worksheet, static_cast<lxw_row_t>(currentXlsRow), static_cast<lxw_col_t>(col++), message.level.toStdString().c_str(), nullptr);
-            worksheet_write_string(worksheet, static_cast<lxw_row_t>(currentXlsRow), static_cast<lxw_col_t>(col++), message.msg.toStdString().c_str(), nullptr);
+            writer.write(currentXlsRow + 1, ++col, message.dateTime);
+            writer.write(currentXlsRow + 1, ++col, message.level);
+            writer.write(currentXlsRow + 1, ++col, message.msg);
             ++currentXlsRow;
             sigProgress(row + 1, jList.count() + end);
         }
 
-        workbook_close(workbook);
+        if (!writer.saveAs(fileName)) {
+            qCWarning(logApp) << "export xls save file failed";
+            emit sigResult(false);
+            emit sigError(QString("export error: save file failed"));
+            return false;
+        }
         malloc_trim(0);
         sigProgress(100, 100);
     } catch (const QString &ErrorStr) {
@@ -4055,15 +3957,13 @@ bool LogExportThread::exportToXls(const QString &fileName, const QList<LOG_MSG_D
 bool LogExportThread::exportToXls(const QString &fileName, const QList<LOG_MSG_AUDIT> &jList, const QStringList &labels)
 {
     try {
-        auto currentXlsRow = 0;
-        lxw_workbook  *workbook  = workbook_new(fileName.toStdString().c_str());
-        lxw_worksheet *worksheet = workbook_add_worksheet(workbook, nullptr);
-        lxw_format *format = workbook_add_format(workbook);
-        format_set_bold(format);
+        XlsxWriter writer;
+        XlsxFormat headerFormat;
+        headerFormat.setFontBold(true);
         for (int col = 0; col < labels.count(); ++col) {
-            worksheet_write_string(worksheet, static_cast<lxw_row_t>(currentXlsRow), static_cast<lxw_col_t>(col), labels.at(col).toStdString().c_str(), format);
+            writer.write(1, col + 1, labels.at(col), headerFormat);
         }
-        ++currentXlsRow;
+        auto currentXlsRow = 1;
         int end = static_cast<int>(jList.count() * 0.1 > 5 ? jList.count() * 0.1 : 5);
 
         for (int row = 0; row < jList.count() ; ++row) {
@@ -4072,16 +3972,21 @@ bool LogExportThread::exportToXls(const QString &fileName, const QList<LOG_MSG_A
             }
             LOG_MSG_AUDIT message = jList.at(row);
             int col = 0;
-            worksheet_write_string(worksheet, static_cast<lxw_row_t>(currentXlsRow), static_cast<lxw_col_t>(col++), message.eventType.toStdString().c_str(), nullptr);
-            worksheet_write_string(worksheet, static_cast<lxw_row_t>(currentXlsRow), static_cast<lxw_col_t>(col++), message.dateTime.toStdString().c_str(), nullptr);
-            worksheet_write_string(worksheet, static_cast<lxw_row_t>(currentXlsRow), static_cast<lxw_col_t>(col++), message.processName.toStdString().c_str(), nullptr);
-            worksheet_write_string(worksheet, static_cast<lxw_row_t>(currentXlsRow), static_cast<lxw_col_t>(col++), message.status.toStdString().c_str(), nullptr);
-            worksheet_write_string(worksheet, static_cast<lxw_row_t>(currentXlsRow), static_cast<lxw_col_t>(col++), message.msg.toStdString().c_str(), nullptr);
+            writer.write(currentXlsRow + 1, ++col, message.eventType);
+            writer.write(currentXlsRow + 1, ++col, message.dateTime);
+            writer.write(currentXlsRow + 1, ++col, message.processName);
+            writer.write(currentXlsRow + 1, ++col, message.status);
+            writer.write(currentXlsRow + 1, ++col, message.msg);
             ++currentXlsRow;
             sigProgress(row + 1, jList.count() + end);
         }
 
-        workbook_close(workbook);
+        if (!writer.saveAs(fileName)) {
+            qCWarning(logApp) << "export xls save file failed";
+            emit sigResult(false);
+            emit sigError(QString("export error: save file failed"));
+            return false;
+        }
         malloc_trim(0);
         sigProgress(100, 100);
     } catch (const QString &ErrorStr) {
@@ -4099,15 +4004,13 @@ bool LogExportThread::exportToXls(const QString &fileName, const QList<LOG_MSG_A
 bool LogExportThread::exportToXls(const QString &fileName, const QList<LOG_MSG_AUTH> &jList, const QStringList &labels)
 {
     try {
-        auto currentXlsRow = 0;
-        lxw_workbook  *workbook  = workbook_new(fileName.toStdString().c_str());
-        lxw_worksheet *worksheet = workbook_add_worksheet(workbook, nullptr);
-        lxw_format *format = workbook_add_format(workbook);
-        format_set_bold(format);
+        XlsxWriter writer;
+        XlsxFormat headerFormat;
+        headerFormat.setFontBold(true);
         for (int col = 0; col < labels.count(); ++col) {
-            worksheet_write_string(worksheet, static_cast<lxw_row_t>(currentXlsRow), static_cast<lxw_col_t>(col), labels.at(col).toStdString().c_str(), format);
+            writer.write(1, col + 1, labels.at(col), headerFormat);
         }
-        ++currentXlsRow;
+        auto currentXlsRow = 1;
         int end = static_cast<int>(jList.count() * 0.1 > 5 ? jList.count() * 0.1 : 5);
 
         for (int row = 0; row < jList.count(); ++row) {
@@ -4116,15 +4019,20 @@ bool LogExportThread::exportToXls(const QString &fileName, const QList<LOG_MSG_A
             }
             LOG_MSG_AUTH message = jList.at(row);
             int col = 0;
-            worksheet_write_string(worksheet, static_cast<lxw_row_t>(currentXlsRow), static_cast<lxw_col_t>(col++), message.dateTime.toStdString().c_str(), nullptr);
-            worksheet_write_string(worksheet, static_cast<lxw_row_t>(currentXlsRow), static_cast<lxw_col_t>(col++), message.hostName.toStdString().c_str(), nullptr);
-            worksheet_write_string(worksheet, static_cast<lxw_row_t>(currentXlsRow), static_cast<lxw_col_t>(col++), message.processName.toStdString().c_str(), nullptr);
-            worksheet_write_string(worksheet, static_cast<lxw_row_t>(currentXlsRow), static_cast<lxw_col_t>(col++), message.msg.toStdString().c_str(), nullptr);
+            writer.write(currentXlsRow + 1, ++col, message.dateTime);
+            writer.write(currentXlsRow + 1, ++col, message.hostName);
+            writer.write(currentXlsRow + 1, ++col, message.processName);
+            writer.write(currentXlsRow + 1, ++col, message.msg);
             ++currentXlsRow;
             sigProgress(row + 1, jList.count() + end);
         }
 
-        workbook_close(workbook);
+        if (!writer.saveAs(fileName)) {
+            qCWarning(logApp) << "export xls save file failed";
+            emit sigResult(false);
+            emit sigError(QString("export error: save file failed"));
+            return false;
+        }
         malloc_trim(0);
         sigProgress(100, 100);
     } catch (const QString &ErrorStr) {

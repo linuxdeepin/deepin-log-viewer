@@ -19,13 +19,6 @@ _**master**分支是当前开发分支，编译依赖可能在未更新README.md
 * libsystemd-dev
 * libicu-dev
 
-### 三方库 (源码)
-- [DocxFactory](https://github.com/DocxFactory/DocxFactory)
-- [libxlsxwriter](https://github.com/jmcnamara/libxlsxwriter)
-- [md5](http://openwall.info/wiki/people/solar/software/public-domain-source-code/md5)
-- [minizip](http://www.winimage.com/zLibDll/minizip.html)
-- [tmpfileplus](https://www.di-mgt.com.au/c_function_to_create_temp_file.html)
-
 ## 安装
 
 1. 确保已安装所有依赖库.
