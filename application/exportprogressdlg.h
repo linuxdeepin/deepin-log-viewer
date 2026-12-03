@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2019 - 2022 UnionTech Software Technology Co., Ltd.
+// SPDX-FileCopyrightText: 2019-2026 UnionTech Software Technology Co., Ltd.
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -7,6 +7,7 @@
 #include <DDialog>
 #include <DProgressBar>
 #include <DWidget>
+#include <QShowEvent>
 DWIDGET_USE_NAMESPACE
 /**
  * @brief The ExportProgressDlg class 导出进度框
@@ -26,6 +27,7 @@ signals:
     void sigCloseBtnClicked();
 protected:
     void closeEvent(QCloseEvent *event) Q_DECL_OVERRIDE;
+    void showEvent(QShowEvent *event) Q_DECL_OVERRIDE;
 
 private:
     /**
