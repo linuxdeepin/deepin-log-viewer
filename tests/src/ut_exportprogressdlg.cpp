@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2019 - 2022 UnionTech Software Technology Co., Ltd.
+// SPDX-FileCopyrightText: 2019-2026 UnionTech Software Technology Co., Ltd.
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -118,5 +118,43 @@ TEST(ExportProgressDlg_closeEvent_UT, ExportProgressDlg_closeEvent_UT)
 
     p->closeEvent(nullptr);
     EXPECT_EQ(p->m_pExportProgressBar->value(), p->m_pExportProgressBar->minimum());
+    p->deleteLater();
+}
+
+TEST(ExportProgressDlg_ShowEvent_UT, ExportProgressDlg_ShowEvent_UT)
+{
+    ExportProgressDlg *p = new ExportProgressDlg(nullptr);
+    EXPECT_NE(p, nullptr);
+
+    // showEvent should not crash and should trigger layout refresh
+    QShowEvent event;
+    p->showEvent(&event);
+
+    // Verify the dialog still has a valid layout after showEvent
+    EXPECT_NE(p->layout(), nullptr);
+
+    p->deleteLater();
+}
+
+TEST(ExportProgressDlg_ShowEvent_UT, ExportProgressDlg_ShowEvent_Reuse_UT)
+{
+    ExportProgressDlg *p = new ExportProgressDlg(nullptr);
+    EXPECT_NE(p, nullptr);
+
+    QShowEvent event;
+
+    // First show: layout should be valid
+    p->showEvent(&event);
+    QLayout *layoutAfterFirst = p->layout();
+    ASSERT_NE(layoutAfterFirst, nullptr);
+
+    // Second show (reuse scenario): layout must still be valid and
+    // activated, simulating the dialog being shown again on the same
+    // object instance
+    p->showEvent(&event);
+    QLayout *layoutAfterSecond = p->layout();
+    EXPECT_NE(layoutAfterSecond, nullptr);
+    EXPECT_EQ(layoutAfterFirst, layoutAfterSecond);
+
     p->deleteLater();
 }

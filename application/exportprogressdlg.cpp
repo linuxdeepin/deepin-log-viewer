@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2019 - 2022 UnionTech Software Technology Co., Ltd.
+// SPDX-FileCopyrightText: 2019-2026 UnionTech Software Technology Co., Ltd.
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -89,6 +89,23 @@ void ExportProgressDlg::updateProgressBarValue(int curValue)
         update();
     } else {
         qCWarning(logApp) << "Progress bar is null when trying to update value";
+    }
+}
+
+/**
+ * @brief ExportProgressDlg::showEvent 显示时强制重新布局一次
+ * DDialog 在 showEvent 中会按 sizeHint 重新调整窗口尺寸，但复用的对话框内部布局仍保留着
+ * 上次显示时的尺寸缓存，导致再次弹出时内容区只占窗口左半部分(进度条和按钮被压窄)。
+ * 这里主动让布局失效并重新计算，使内容区始终铺满整个对话框。
+ * @param event 显示事件
+ */
+void ExportProgressDlg::showEvent(QShowEvent *event)
+{
+    DDialog::showEvent(event);
+
+    if (QLayout *pLayout = layout()) {
+        pLayout->invalidate();
+        pLayout->activate();
     }
 }
 
