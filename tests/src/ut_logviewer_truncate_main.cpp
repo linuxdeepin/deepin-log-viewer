@@ -8,6 +8,8 @@
 #include <QCoreApplication>
 #include <QCommandLineParser>
 #include <QProcess>
+#include <QThreadPool>
+#include <QDeadlineTimer>
 #include <QString>
 #include <QStringList>
 #include <QByteArray>
@@ -64,6 +66,24 @@ static QByteArray stub_truncate_readAllStandardOutput()
     return "test output\n";
 }
 
+// fork() 只保留调用线程，全局 QThreadPool 中登记的其余线程在子进程中并不存在，
+// 子进程的 ~QCoreApplication 会永久等待这些“幽灵”线程退出（QThreadPool::waitForDone
+// -> QThreadPoolPrivate::reset -> QThread::wait），父进程随之卡死在 waitpid。
+// 在子进程中桩掉 waitForDone 跳过这次等待即可；父进程内存不受影响。
+static bool stub_child_waitForDone(int msecs)
+{
+    Q_UNUSED(msecs);
+    return true;
+}
+
+#if QT_VERSION >= QT_VERSION_CHECK(6, 6, 0)
+static bool stub_child_waitForDone_deadline(QDeadlineTimer deadline)
+{
+    Q_UNUSED(deadline);
+    return true;
+}
+#endif
+
 // ---- Helper: run main() in forked child to avoid QCoreApplication conflict ----
 static void runInChild(std::function<void()> func)
 {
@@ -74,6 +94,13 @@ static void runInChild(std::function<void()> func)
     pid_t pid = fork();
     ASSERT_GE(pid, 0);
     if (pid == 0) {
+        // 全局线程池的工作线程未随 fork 复制，见上方 stub_child_waitForDone 注释
+        Stub poolStub;
+        poolStub.set((bool (QThreadPool::*)(int))ADDR(QThreadPool, waitForDone), stub_child_waitForDone);
+#if QT_VERSION >= QT_VERSION_CHECK(6, 6, 0)
+        poolStub.set((bool (QThreadPool::*)(QDeadlineTimer))ADDR(QThreadPool, waitForDone),
+                     stub_child_waitForDone_deadline);
+#endif
         func();
         __gcov_dump();
         _exit(0);

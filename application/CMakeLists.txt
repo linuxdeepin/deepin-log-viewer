@@ -5,8 +5,6 @@ if (NOT DEFINED VERSION)
 endif ()
 #set(CMAKE_BUILD_TYPE "Debug")
 #project(application)
-#add_subdirectory(../3rdparty/docx docx_binary_dir)
-#add_subdirectory(../3rdparty/QtXlsxWriter)
 configure_file(environments.h.in environments.h @ONLY)
 set (EXE_NAME deepin-log-viewer)
 
@@ -91,11 +89,8 @@ add_definitions(-DUSE_POLKIT -DENABLE_INACTIVE_DISPLAY)
 find_package(PkgConfig REQUIRED)
 find_package(RapidJSON)
 find_package(Boost)
-find_package(XercesC)
-find_package(ZLIB)
 find_package(PolkitQt${QT_DESIRED_VERSION}-1)
 pkg_check_modules(Gio REQUIRED gio-qt${DTK_VERSION_MAJOR})
-# IMPORTED_TARGET failed to work for some of libs under flatpak env
 
 set(qt_required_components Core DBus Gui Network Widgets Concurrent)
 
@@ -129,12 +124,8 @@ else()
     list(APPEND LINK_LIBS ${Gsetting_LIBRARIES})
     include_directories(${Gsetting_INCLUDE_DIRS})
 endif()
+
 include_directories(${Gio_INCLUDE_DIRS})
-
-message("XercesC_FOUND ${XercesC_FOUND}")
-message("zlib version: " ${ZLIB_LIBRARIES})
-
-list(APPEND LXW_PRIVATE_INCLUDE_DIRS ${ZLIB_INCLUDE_DIRS})
 
 set (APP_CPP_FILES
      main.cpp
@@ -181,6 +172,9 @@ set (APP_CPP_FILES
      parsethread/parsethreadbase.cpp
      parsethread/parsethreadkern.cpp
      parsethread/parsethreadkwin.cpp
+     ZipWriter.cpp
+     XlsxWriter.cpp
+     DocxWriter.cpp
     )
 set (APP_QRC_FILES
 assets/resources.qrc
@@ -243,26 +237,6 @@ function(include_sub_directories_recursively root_dir)
     endforeach()
 endfunction()
 
-#--------------------libxlsx源码引入---------------------------------
-file(GLOB LXW_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/../3rdparty/libxlsxwriter/src/*.c)
-file(GLOB_RECURSE LXW_HEADERS RELATIVE ${CMAKE_CURRENT_SOURCE_DIR}/../3rdparty/libxlsxwriter/include *.h)
-
-set (MINIZIP_SOURCES
-    ../3rdparty/minizip/ioapi.c
-#../3rdparty/minizip/miniunz.c
- ../3rdparty/minizip/minizip.c
-../3rdparty/minizip/mztools.c
-../3rdparty/minizip/unzip.c
-../3rdparty/minizip/zip.c
-    )
-
-file(GLOB TMPFILE_SOURCES  ${CMAKE_CURRENT_SOURCE_DIR}/../3rdparty/tmpfileplus/*.c)
-file(GLOB MD5SOURCES   ${CMAKE_CURRENT_SOURCE_DIR}/../3rdparty/md5/*.c)
-#---------------------------------------------
-#---------------DOCXFACTORY源码引入----------------------
-file(GLOB_RECURSE DOCXFAC_SOURCES  "${PROJECT_SOURCE_DIR}/3rdparty/DocxFactory/src/*.cpp" )
-file(GLOB_RECURSE DOCXFAC_SOURCES_C  "${PROJECT_SOURCE_DIR}/3rdparty/DocxFactory/src/*.c" )
-#-----------------------------------------------------
 
 #file(GLOB_RECURSE application_source_files "${CMAKE_CURRENT_SOURCE_DIR}/*.cpp")
 #set(CMAKE_INSTALL_PREFIX /usr)
@@ -286,33 +260,14 @@ foreach(_ts_file ${TS_FILES})
 endforeach()
 #lupdate end
 
-add_executable (${EXE_NAME} ${APP_CPP_FILES}  ${APP_QRC_FILES} ${DOCX_CPP_FILES} ${MINIZIP_SOURCES} ${LXW_SOURCES} ${DOCXFAC_SOURCES} ${DOCXFAC_SOURCES_C} ${TMPFILE_SOURCES} ${MD5SOURCES} )
-include_sub_directories_recursively("${CMAKE_CURRENT_SOURCE_DIR}/../3rdparty/docx")
-include_sub_directories_recursively("${CMAKE_CURRENT_SOURCE_DIR}/../3rdparty/libxlsxwriter")
-include_sub_directories_recursively("${CMAKE_CURRENT_SOURCE_DIR}/../3rdparty/DocxFactory/include")
-include_sub_directories_recursively("${CMAKE_CURRENT_SOURCE_DIR}/../3rdparty/md5")
-include_sub_directories_recursively("${CMAKE_CURRENT_SOURCE_DIR}/../3rdparty/minizip")
-include_sub_directories_recursively("${CMAKE_CURRENT_SOURCE_DIR}/../3rdparty/tmpfileplus")
+add_executable (${EXE_NAME} ${APP_CPP_FILES} ${APP_QRC_FILES} ${DOCX_CPP_FILES})
 include_directories(${CMAKE_CURRENT_SOURCE_DIR})
 include_directories( ${Boost_INCLUDE_DIRS})
-include_directories( ${ZLIB_INCLUDE_DIRS})
-message("ZLIB_INCLUDE_DIRS ${ZLIB_INCLUDE_DIRS}")
 include_directories( ${RapidJSON_INCLUDE_DIRS})
-#include_directories(${ImageMagick_INCLUDE_DIRS})
-include_directories(${XercesC_INCLUDE_DIRS})
 
-target_link_libraries(${EXE_NAME}  ${LINK_LIBS} -lsystemd -licui18n -licuuc  -ldl -fPIC)
-#当binutils>=2.22时，对于链接的静态库链接的静态库，cmake并不会递归链接，所以需要手动链接libxlsxwriter需要的lzlib
-target_link_libraries(${EXE_NAME} ${ZLIB_LIBRARIES})
+target_link_libraries(${EXE_NAME}  ${LINK_LIBS} -lsystemd -licui18n -licuuc  -ldl -fPIC -lz)
 target_link_libraries(${EXE_NAME} ${Boost_LIBRARIES})
 target_link_libraries(${EXE_NAME} ${RapidJSON_LIBRARIES})
-#target_link_libraries(${EXE_NAME} ${ImageMagick_LIBRARIES})
-target_link_libraries(${EXE_NAME} ${XercesC_LIBRARIES})
-
-#target_link_libraries(${EXE_NAME} ${CMAKE_BINARY_DIR}/3rdparty/libxlsxwriter/libxlsxwriter.a)
-
-#target_link_libraries(${EXE_NAME} ${MINIZIP_LIBRARIES})
-
 #target_link_libraries(${EXE_NAME} ${Zint_LIBRARIES})
 #target_link_libraries(${EXE_NAME} ${RapidJSON_LIBRARIES})
 #install(FILES ${ICUIL18N_LIB} ${ICUUC_LIB} ${SYSTEMD_LIB} DESTINATION lib)
@@ -326,9 +281,7 @@ add_dependencies(${EXE_NAME} ${EXE_NAME}_qm_files)
 # Install translations
 install(FILES ${QM_FILES} DESTINATION share/${EXE_NAME}/translations)
 
-file(GLOB DOCXFAC_TEMPLATE "assets/doc_template/*.dfw")
 install(FILES assets/deepin-log-viewer.desktop DESTINATION ${CMAKE_INSTALL_PREFIX}/share/applications)
-install(FILES ${DOCXFAC_TEMPLATE} DESTINATION ${CMAKE_INSTALL_PREFIX}/share/deepin-log-viewer/DocxTemplate)
 install(FILES assets/com.deepin.pkexec.logViewerAuth.policy DESTINATION ${CMAKE_INSTALL_PREFIX}/share/polkit-1/actions)
 install(FILES assets/images/deepin-log-viewer.svg
             DESTINATION ${CMAKE_INSTALL_PREFIX}/share/icons/hicolor/scalable/apps/)

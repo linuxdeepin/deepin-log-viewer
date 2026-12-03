@@ -1,6 +1,5 @@
 <RCC>
     <qresource prefix="/">
-        <file>doc_template/template.doc</file>
         <file>images/wrong.svg</file>
         <file>images/warning2.svg</file>
         <file>images/warning.svg</file>

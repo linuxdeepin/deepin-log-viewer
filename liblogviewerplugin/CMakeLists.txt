@@ -40,8 +40,6 @@ add_definitions( -DCMAKE_BUILD )
 find_package(PkgConfig REQUIRED)
 find_package(RapidJSON)
 find_package(Boost)
-find_package(XercesC)
-find_package(ZLIB)
 
 pkg_check_modules(Gio REQUIRED gio-qt${DTK_VERSION_MAJOR})
 
@@ -134,31 +132,10 @@ set(LINK_DIR /usr/lib/)
 include_directories(${INC_DIR})
 link_directories(${LINK_DIR})
 
-#--------------------libxlsx源码引入---------------------------------
-file(GLOB LXW_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/../3rdparty/libxlsxwriter/src/*.c)
-file(GLOB_RECURSE LXW_HEADERS RELATIVE ${CMAKE_CURRENT_SOURCE_DIR}/../3rdparty/libxlsxwriter/include *.h)
-
-#set (MINIZIP_SOURCES
-#    ../3rdparty/minizip/ioapi.c
-##../3rdparty/minizip/miniunz.c
-#    ../3rdparty/minizip/minizip.c
-#    ../3rdparty/minizip/mztools.c
-#    ../3rdparty/minizip/unzip.c
-#    ../3rdparty/minizip/zip.c
-#    )
-
-#file(GLOB TMPFILE_SOURCES  ${CMAKE_CURRENT_SOURCE_DIR}/../3rdparty/tmpfileplus/*.c)
-#file(GLOB MD5SOURCES   ${CMAKE_CURRENT_SOURCE_DIR}/../3rdparty/md5/*.c)
-
-#---------------DOCXFACTORY源码引入----------------------
-file(GLOB_RECURSE DOCXFAC_SOURCES  "${PROJECT_SOURCE_DIR}/3rdparty/DocxFactory/src/*.cpp" )
-file(GLOB_RECURSE DOCXFAC_SOURCES_C  "${PROJECT_SOURCE_DIR}/3rdparty/DocxFactory/src/*.c" )
-
-#设置不删除生成的文件夹内容文件
-set_directory_properties(PROPERTIES CLEAN_NO_CUSTOM 1)
+#第三方库源码引入已移除(零依赖 ZipWriter/XlsxWriter/DocxWriter 替代,插件自身未调用导出库)
 
 #编译为库
-add_library(logviewerplugin SHARED ${allHeaders} ${allSources} ${RESOURCES} ${LXW_SOURCES} ${DOCXFAC_SOURCES} ${DOCXFAC_SOURCES_C} ${QM})
+add_library(logviewerplugin SHARED ${allHeaders} ${allSources} ${RESOURCES} ${QM})
 target_compile_options(logviewerplugin PRIVATE ${COMPILE_OPTIONS})
 set_target_properties(${TARGET_NAME} PROPERTIES VERSION 0.1.0 SOVERSION 0.1)
 
@@ -170,21 +147,12 @@ set(${TARGET_NAME} ${CMAKE_INSTALL_LIBDIR})
 include_directories(${CMAKE_INCLUDE_CURRENT_DIR})
 include_directories(${CMAKE_CURRENT_BINARY_DIR})
 include_directories(${CMAKE_CURRENT_SOURCE_DIR})
-include_directories( ${Boost_INCLUDE_DIRS})
-include_directories( ${ZLIB_INCLUDE_DIRS})
-message("ZLIB_INCLUDE_DIRS ${ZLIB_INCLUDE_DIRS}")
 include_directories( ${RapidJSON_INCLUDE_DIRS})
-include_directories(${XercesC_INCLUDE_DIRS})
-include_sub_directories_recursively("${CMAKE_CURRENT_SOURCE_DIR}/../3rdparty/libxlsxwriter")
-include_sub_directories_recursively("${CMAKE_CURRENT_SOURCE_DIR}/../3rdparty/DocxFactory/include")
 
 #引用库
 target_link_libraries(${TARGET_NAME}  ${LINK_LIBS} -lsystemd -licui18n -licuuc  -ldl -fPIC)
-#当binutils>=2.22时，对于链接的静态库链接的静态库，cmake并不会递归链接，所以需要手动链接libxlsxwriter需要的lzlib
-target_link_libraries(${TARGET_NAME} ${ZLIB_LIBRARIES})
 target_link_libraries(${TARGET_NAME} ${Boost_LIBRARIES})
 target_link_libraries(${TARGET_NAME} ${RapidJSON_LIBRARIES})
-target_link_libraries(${TARGET_NAME} ${XercesC_LIBRARIES})
 
 include(GNUInstallDirs)
 configure_file(liblogviewerplugin.pc.in ${PROJECT_BINARY_DIR}/liblogviewerplugin.pc @ONLY)

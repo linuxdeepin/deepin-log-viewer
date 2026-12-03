@@ -48,7 +48,6 @@
 #define ICONPREFIX "://images/"
 #define ICONLIGHTPREFIX "://images/light/"
 #define ICONDARKPREFIX "://images/dark/"
-#define DOCTEMPLATE "://doc_template/template.doc"
 
 #define TYPE_SYSTEM "system"
 #define TYPE_KERNEL "kernel"

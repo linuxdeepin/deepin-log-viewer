@@ -62,44 +62,6 @@ Files: tests/src/stub.h
 Copyright: 2019 coolxv
 License: MIT
 
-# 3rdparty/DocxFactory
-Files: 3rdparty/DocxFactory/*
-Copyright: Alon Blich
-License: Apache-2.0
-
-# 3rdparty/libxlsxwriter
-Files: 3rdparty/libxlsxwriter/*
-Copyright: 2014-2020, John McNamara <jmcnamara@cpan.org>
-License: BSD-2-Clause-Views
-
-# 3rdparty/md5
-Files: 3rdparty/md5/*
-Copyright: Alexander Peslyak
-License: LicenseRef-BSD-Alexander-Peslyak
- This software was written by Alexander Peslyak in 2001.  No copyright is
- claimed, and the software is hereby placed in the public domain.
- In case this attempt to disclaim copyright and place the software in the
- public domain is deemed null and void, then the software is
- Copyright (c) 2001 Alexander Peslyak and it is hereby released to the
- general public under the following terms:
-
- Redistribution and use in source and binary forms, with or without
- modification, are permitted.
-
- There's ABSOLUTELY NO WARRANTY, express or implied.
-
- (This is a heavily cut-down "BSD license".)
-    
-# 3rdparty/minizip
-Files: 3rdparty/minizip/*
-Copyright: Gilles Vollant
-License: Zlib
-
-# 3rdparty/tmpfileplus
-Files: 3rdparty/tmpfileplus/*
-Copyright: 2012-2016 David Ireland
-License: MPL-2.0
-
 License: GPL-3.0-or-later
  This package is free software; you can redistribute it and/or modify
  it under the terms of the GNU General Public License as published by
