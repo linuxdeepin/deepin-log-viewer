@@ -281,6 +281,7 @@ void LogCollectorMain::switchRefreshActionTriggered(QAction *action)
         qCDebug(logApp) << "Disabling auto refresh";
         break;
     }
+    m_autoRefreshEnabled = (timeInterval > 0);
     //先停止刷新
     if (m_refreshTimer && m_refreshTimer->isActive()) {
         m_refreshTimer->stop();
@@ -289,6 +290,7 @@ void LogCollectorMain::switchRefreshActionTriggered(QAction *action)
     if (timeInterval > 0) {
         if (nullptr == m_refreshTimer) {
             m_refreshTimer = new QTimer(this);
+            m_refreshTimer->setSingleShot(true);
             connect(m_refreshTimer, &QTimer::timeout, this, [ = ] {
                 // 锁屏时跳过自动刷新，避免在锁屏界面弹出 polkit 认证对话框
                 // DBus 调用放到工作线程执行，避免阻塞 GUI 事件循环
@@ -302,6 +304,11 @@ void LogCollectorMain::switchRefreshActionTriggered(QAction *action)
                         //触发刷新信号
                         emit m_logCatelogue->sigRefresh(m_logCatelogue->currentIndex());
                         m_logCatelogue->setFocus();
+                    }
+                    // 刷新任务结束后重启单次定时器，确保仅当本次刷新完成后
+                    // 并等待超时间隔才发起下次刷新
+                    if (m_autoRefreshEnabled) {
+                        m_refreshTimer->start();
                     }
                     watcher->deleteLater();
                 });

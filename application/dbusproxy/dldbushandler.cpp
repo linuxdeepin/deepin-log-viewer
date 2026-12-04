@@ -21,6 +21,7 @@
 #include <dgiofile.h>
 #include <dgiovolumemanager.h>
 
+#include <climits>
 #include <fcntl.h>
 #include <unistd.h>
 
@@ -255,8 +256,10 @@ QStringList DLDBusHandler::getFileInfo(const QString &flag, bool unzip)
         return UserLogAccess::instance()->getFileInfo(flag, unzip);
     }
 
+    m_dbus->setTimeout(INT_MAX);
     QDBusPendingReply<QStringList> reply = m_dbus->getFileInfo(flag, unzip);
     reply.waitForFinished();
+    m_dbus->setTimeout(-1);
     if (reply.isError()) {
         qCWarning(logApp) << "call dbus iterface 'getFileInfo()' failed. error info:" << reply.error().message();
         m_bGetFileInfoError = true;
@@ -277,8 +280,10 @@ QStringList DLDBusHandler::getOtherFileInfo(const QString &flag, bool unzip)
         return UserLogAccess::instance()->getOtherFileInfo(flag, unzip);
     }
 
+    m_dbus->setTimeout(INT_MAX);
     QDBusPendingReply<QStringList> reply = m_dbus->getOtherFileInfo(flag, unzip);
     reply.waitForFinished();
+    m_dbus->setTimeout(-1);
     QStringList filePathList;
     if (reply.isError()) {
         qCWarning(logApp) << "call dbus iterface 'getOtherFileInfo()' failed. error info:" << reply.error().message();
