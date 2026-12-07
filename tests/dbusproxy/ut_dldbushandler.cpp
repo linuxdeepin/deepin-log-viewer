@@ -457,3 +457,52 @@ TEST_F(UT_DLDBusHandler, exportOpsLog_writable_target_invokes_dbus)
     QString zipPath = outDir.path() + QDir::separator() + "ops.zip";
     EXPECT_NO_FATAL_FAILURE(m_handler->exportOpsLog(zipPath));
 }
+
+// ---- New tests for commit 7384c5c: DBus timeout set/restore ----
+
+TEST_F(UT_DLDBusHandler, getFileInfo_nonhome_restores_timeout_after_dbus_call)
+{
+    // Arrange
+    Utils::homePath = m_homeDir.path();
+    // Act: non-home path triggers DBus branch; fake service errors immediately
+    QStringList result = m_handler->getFileInfo(QStringLiteral("/var/log/app.log"), false);
+    // Assert: timeout must be restored to -1 after the call completes
+    EXPECT_EQ(m_handler->m_dbus->timeout(), -1);
+    // Error flag should be set because the fake DBus service returns an error
+    EXPECT_TRUE(m_handler->isGetFileInfoError());
+}
+
+TEST_F(UT_DLDBusHandler, getFileInfo_nonhome_error_flag_set_on_dbus_failure)
+{
+    // Arrange
+    Utils::homePath = m_homeDir.path();
+    EXPECT_FALSE(m_handler->isGetFileInfoError());
+    // Act
+    m_handler->getFileInfo(QStringLiteral("/var/log/syslog"), false);
+    // Assert
+    EXPECT_TRUE(m_handler->isGetFileInfoError());
+}
+
+TEST_F(UT_DLDBusHandler, getOtherFileInfo_nonhome_restores_timeout_after_dbus_call)
+{
+    // Arrange
+    Utils::homePath = m_homeDir.path();
+    // Act
+    QStringList result = m_handler->getOtherFileInfo(QStringLiteral("/var/log/kern.log"), false);
+    // Assert: timeout must be restored to -1 after the call completes
+    EXPECT_EQ(m_handler->m_dbus->timeout(), -1);
+    // Result should be empty because the fake DBus service returns an error
+    EXPECT_TRUE(result.isEmpty());
+}
+
+TEST_F(UT_DLDBusHandler, exportOpsLog_writable_target_restores_timeout_after_call)
+{
+    // Arrange
+    QTemporaryDir outDir;
+    ASSERT_TRUE(outDir.isValid());
+    QString zipPath = outDir.path() + QDir::separator() + "ops.zip";
+    // Act
+    m_handler->exportOpsLog(zipPath);
+    // Assert: timeout must be restored to -1 after the call completes
+    EXPECT_EQ(m_handler->m_dbus->timeout(), -1);
+}
