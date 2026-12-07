@@ -663,3 +663,219 @@ TEST(LogCollectorMain_exportAllLogs_UT, LogCollectorMain_exportAllLogs_UT_003)
 
     delete p;
 }
+
+// ===== switchRefreshActionTriggered: m_autoRefreshEnabled & singleShot (commit 7384c5c) =====
+// Verify the new m_autoRefreshEnabled flag and singleShot timer configuration.
+
+TEST(LogCollectorMain_switchRefreshActionTriggered_UT, switchRefresh_10sec_enables_autorefresh_and_sets_singleshot)
+{
+    // Arrange
+    ensureQtApp();
+    Stub stub;
+    stub.set(ADDR(DebugTimeManager, beginPointLinux), Log_beginPointLinux);
+    stub.set(ADDR(LogFileParser, parseByJournal), LogFileParser_parseByJournal);
+    stub.set(ADDR(LogFileParser, parseByJournalBoot), LogFileParser_parseByJournalBoot);
+    stub.set(ADDR(LogFileParser, parseByDpkg), LogFileParser_parseByDpkg);
+    stub.set(ADDR(LogFileParser, parseByXlog), LogFileParser_parseByXlog);
+    stub.set(ADDR(LogFileParser, parseByBoot), LogFileParser_parseByBoot);
+    stub.set(ADDR(LogFileParser, parseByKern), LogFileParser_parseByKern);
+    stub.set(ADDR(LogFileParser, parseByApp), LogFileParser_parseByApp);
+    stub.set(ADDR(LogFileParser, parseByNormal), LogFileParser_parseByNormal);
+    stub.set(ADDR(LogFileParser, parseByKwin), LogFileParser_parseByKwin);
+    stub.set(ADDR(LogApplicationHelper, getCustomLogList), LogApplicationHelper_getCustomLogList);
+    typedef bool (*fptr)(LogApplication *);
+    fptr test = (fptr)(&LogApplication::notify);
+    stub.set(test, LogCollectorMain_notify);
+    stub.set(ADDR(DBusManager, isScreenLocked), DBusManager_isScreenLocked_false);
+    LogCollectorMain *p = new LogCollectorMain(nullptr);
+    ASSERT_TRUE(p);
+    ASSERT_GE(p->m_refreshActions.size(), 4);
+
+    // Act: trigger 10-second refresh (index 0)
+    p->switchRefreshActionTriggered(p->m_refreshActions[0]);
+
+    // Assert: auto-refresh flag is enabled and timer is single-shot
+    EXPECT_TRUE(p->m_autoRefreshEnabled);
+    ASSERT_NE(p->m_refreshTimer, nullptr);
+    EXPECT_TRUE(p->m_refreshTimer->isSingleShot());
+    EXPECT_TRUE(p->m_refreshTimer->isActive());
+
+    // Cleanup — flush pending events before destruction
+    if (p->m_refreshTimer) {
+        p->m_refreshTimer->stop();
+    }
+    pumpEventsNoTimers(100);
+    delete p;
+}
+
+TEST(LogCollectorMain_switchRefreshActionTriggered_UT, switchRefresh_1min_enables_autorefresh)
+{
+    // Arrange
+    ensureQtApp();
+    Stub stub;
+    stub.set(ADDR(DebugTimeManager, beginPointLinux), Log_beginPointLinux);
+    stub.set(ADDR(LogFileParser, parseByJournal), LogFileParser_parseByJournal);
+    stub.set(ADDR(LogFileParser, parseByJournalBoot), LogFileParser_parseByJournalBoot);
+    stub.set(ADDR(LogFileParser, parseByDpkg), LogFileParser_parseByDpkg);
+    stub.set(ADDR(LogFileParser, parseByXlog), LogFileParser_parseByXlog);
+    stub.set(ADDR(LogFileParser, parseByBoot), LogFileParser_parseByBoot);
+    stub.set(ADDR(LogFileParser, parseByKern), LogFileParser_parseByKern);
+    stub.set(ADDR(LogFileParser, parseByApp), LogFileParser_parseByApp);
+    stub.set(ADDR(LogFileParser, parseByNormal), LogFileParser_parseByNormal);
+    stub.set(ADDR(LogFileParser, parseByKwin), LogFileParser_parseByKwin);
+    stub.set(ADDR(LogApplicationHelper, getCustomLogList), LogApplicationHelper_getCustomLogList);
+    typedef bool (*fptr)(LogApplication *);
+    fptr test = (fptr)(&LogApplication::notify);
+    stub.set(test, LogCollectorMain_notify);
+    stub.set(ADDR(DBusManager, isScreenLocked), DBusManager_isScreenLocked_false);
+    LogCollectorMain *p = new LogCollectorMain(nullptr);
+    ASSERT_TRUE(p);
+    ASSERT_GE(p->m_refreshActions.size(), 4);
+
+    // Act: trigger 1-minute refresh (index 1)
+    p->switchRefreshActionTriggered(p->m_refreshActions[1]);
+
+    // Assert
+    EXPECT_TRUE(p->m_autoRefreshEnabled);
+    ASSERT_NE(p->m_refreshTimer, nullptr);
+    EXPECT_TRUE(p->m_refreshTimer->isSingleShot());
+    EXPECT_EQ(p->m_refreshTimer->interval(), 60 * 1000);
+
+    // Cleanup — flush pending events before destruction
+    if (p->m_refreshTimer) {
+        p->m_refreshTimer->stop();
+    }
+    pumpEventsNoTimers(100);
+    delete p;
+}
+
+TEST(LogCollectorMain_switchRefreshActionTriggered_UT, switchRefresh_5min_enables_autorefresh)
+{
+    // Arrange
+    ensureQtApp();
+    Stub stub;
+    stub.set(ADDR(DebugTimeManager, beginPointLinux), Log_beginPointLinux);
+    stub.set(ADDR(LogFileParser, parseByJournal), LogFileParser_parseByJournal);
+    stub.set(ADDR(LogFileParser, parseByJournalBoot), LogFileParser_parseByJournalBoot);
+    stub.set(ADDR(LogFileParser, parseByDpkg), LogFileParser_parseByDpkg);
+    stub.set(ADDR(LogFileParser, parseByXlog), LogFileParser_parseByXlog);
+    stub.set(ADDR(LogFileParser, parseByBoot), LogFileParser_parseByBoot);
+    stub.set(ADDR(LogFileParser, parseByKern), LogFileParser_parseByKern);
+    stub.set(ADDR(LogFileParser, parseByApp), LogFileParser_parseByApp);
+    stub.set(ADDR(LogFileParser, parseByNormal), LogFileParser_parseByNormal);
+    stub.set(ADDR(LogFileParser, parseByKwin), LogFileParser_parseByKwin);
+    stub.set(ADDR(LogApplicationHelper, getCustomLogList), LogApplicationHelper_getCustomLogList);
+    typedef bool (*fptr)(LogApplication *);
+    fptr test = (fptr)(&LogApplication::notify);
+    stub.set(test, LogCollectorMain_notify);
+    stub.set(ADDR(DBusManager, isScreenLocked), DBusManager_isScreenLocked_false);
+    LogCollectorMain *p = new LogCollectorMain(nullptr);
+    ASSERT_TRUE(p);
+    ASSERT_GE(p->m_refreshActions.size(), 4);
+
+    // Act: trigger 5-minute refresh (index 2)
+    p->switchRefreshActionTriggered(p->m_refreshActions[2]);
+
+    // Assert
+    EXPECT_TRUE(p->m_autoRefreshEnabled);
+    ASSERT_NE(p->m_refreshTimer, nullptr);
+    EXPECT_TRUE(p->m_refreshTimer->isSingleShot());
+    EXPECT_EQ(p->m_refreshTimer->interval(), 5 * 60 * 1000);
+
+    // Cleanup — flush pending events before destruction
+    if (p->m_refreshTimer) {
+        p->m_refreshTimer->stop();
+    }
+    pumpEventsNoTimers(100);
+    delete p;
+}
+
+TEST(LogCollectorMain_switchRefreshActionTriggered_UT, switchRefresh_disable_clears_autorefresh_flag)
+{
+    // Arrange
+    ensureQtApp();
+    Stub stub;
+    stub.set(ADDR(DebugTimeManager, beginPointLinux), Log_beginPointLinux);
+    stub.set(ADDR(LogFileParser, parseByJournal), LogFileParser_parseByJournal);
+    stub.set(ADDR(LogFileParser, parseByJournalBoot), LogFileParser_parseByJournalBoot);
+    stub.set(ADDR(LogFileParser, parseByDpkg), LogFileParser_parseByDpkg);
+    stub.set(ADDR(LogFileParser, parseByXlog), LogFileParser_parseByXlog);
+    stub.set(ADDR(LogFileParser, parseByBoot), LogFileParser_parseByBoot);
+    stub.set(ADDR(LogFileParser, parseByKern), LogFileParser_parseByKern);
+    stub.set(ADDR(LogFileParser, parseByApp), LogFileParser_parseByApp);
+    stub.set(ADDR(LogFileParser, parseByNormal), LogFileParser_parseByNormal);
+    stub.set(ADDR(LogFileParser, parseByKwin), LogFileParser_parseByKwin);
+    stub.set(ADDR(LogApplicationHelper, getCustomLogList), LogApplicationHelper_getCustomLogList);
+    typedef bool (*fptr)(LogApplication *);
+    fptr test = (fptr)(&LogApplication::notify);
+    stub.set(test, LogCollectorMain_notify);
+    stub.set(ADDR(DBusManager, isScreenLocked), DBusManager_isScreenLocked_false);
+    LogCollectorMain *p = new LogCollectorMain(nullptr);
+    ASSERT_TRUE(p);
+    ASSERT_GE(p->m_refreshActions.size(), 4);
+
+    // First enable auto-refresh (index 0 → 10s)
+    p->switchRefreshActionTriggered(p->m_refreshActions[0]);
+    EXPECT_TRUE(p->m_autoRefreshEnabled);
+
+    // Act: disable auto-refresh (index 3 → "No refresh")
+    p->switchRefreshActionTriggered(p->m_refreshActions[3]);
+
+    // Assert: flag is cleared and timer is stopped
+    EXPECT_FALSE(p->m_autoRefreshEnabled);
+    if (p->m_refreshTimer) {
+        EXPECT_FALSE(p->m_refreshTimer->isActive());
+    }
+
+    // Cleanup — flush pending settings-sync events before destruction
+    if (p->m_refreshTimer) {
+        p->m_refreshTimer->stop();
+    }
+    pumpEventsNoTimers(100);
+    delete p;
+}
+
+TEST(LogCollectorMain_switchRefreshActionTriggered_UT, switchRefresh_enable_then_disable_stops_timer)
+{
+    // Arrange
+    ensureQtApp();
+    Stub stub;
+    stub.set(ADDR(DebugTimeManager, beginPointLinux), Log_beginPointLinux);
+    stub.set(ADDR(LogFileParser, parseByJournal), LogFileParser_parseByJournal);
+    stub.set(ADDR(LogFileParser, parseByJournalBoot), LogFileParser_parseByJournalBoot);
+    stub.set(ADDR(LogFileParser, parseByDpkg), LogFileParser_parseByDpkg);
+    stub.set(ADDR(LogFileParser, parseByXlog), LogFileParser_parseByXlog);
+    stub.set(ADDR(LogFileParser, parseByBoot), LogFileParser_parseByBoot);
+    stub.set(ADDR(LogFileParser, parseByKern), LogFileParser_parseByKern);
+    stub.set(ADDR(LogFileParser, parseByApp), LogFileParser_parseByApp);
+    stub.set(ADDR(LogFileParser, parseByNormal), LogFileParser_parseByNormal);
+    stub.set(ADDR(LogFileParser, parseByKwin), LogFileParser_parseByKwin);
+    stub.set(ADDR(LogApplicationHelper, getCustomLogList), LogApplicationHelper_getCustomLogList);
+    typedef bool (*fptr)(LogApplication *);
+    fptr test = (fptr)(&LogApplication::notify);
+    stub.set(test, LogCollectorMain_notify);
+    stub.set(ADDR(DBusManager, isScreenLocked), DBusManager_isScreenLocked_false);
+    LogCollectorMain *p = new LogCollectorMain(nullptr);
+    ASSERT_TRUE(p);
+    ASSERT_GE(p->m_refreshActions.size(), 4);
+
+    // Enable 10s refresh
+    p->switchRefreshActionTriggered(p->m_refreshActions[0]);
+    ASSERT_TRUE(p->m_refreshTimer != nullptr);
+    ASSERT_TRUE(p->m_refreshTimer->isActive());
+    EXPECT_TRUE(p->m_refreshTimer->isSingleShot());
+
+    // Act: disable — the timer should be stopped and flag cleared
+    p->switchRefreshActionTriggered(p->m_refreshActions[3]);
+
+    // Assert
+    EXPECT_FALSE(p->m_autoRefreshEnabled);
+    EXPECT_FALSE(p->m_refreshTimer->isActive());
+
+    // Cleanup — flush pending settings-sync events before destruction
+    if (p->m_refreshTimer) {
+        p->m_refreshTimer->stop();
+    }
+    pumpEventsNoTimers(100);
+    delete p;
+}
