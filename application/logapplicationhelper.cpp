@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2019 - 2023 UnionTech Software Technology Co., Ltd.
+// SPDX-FileCopyrightText: 2019 - 2026 UnionTech Software Technology Co., Ltd.
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -173,7 +173,7 @@ void LogApplicationHelper::initCustomLog()
         m_pDConfig = Dtk::Core::DConfig::create(DCONFIG_APPID, DCONFIG_APPID, "", this);
 
         // 判断配置是否有效
-        if (!m_pDConfig->isValid()) {
+        if (m_pDConfig && !m_pDConfig->isValid()) {
             qCWarning(logApp) << QString("DConfig is invalide, name:[%1], subpath[%2].").arg(m_pDConfig->name(), m_pDConfig->subpath());
             m_pDConfig->deleteLater();
             m_pDConfig = nullptr;
@@ -877,7 +877,12 @@ QDateTime LogApplicationHelper::getLastReportTime()
     QVariant time;
 
 #ifdef DTKCORE_CLASS_DConfigFile
-    time = m_pDConfig->value(COREDUMP_REPORT_TIME);
+    // m_pDConfig 在 initCustomLog() 中创建失败时会被置空，解引用前需判空，
+    // 否则在未安装 deepin-log-viewer 元数据的环境（最小安装/CI 干净容器）
+    // 会触发空指针崩溃
+    if (m_pDConfig) {
+        time = m_pDConfig->value(COREDUMP_REPORT_TIME);
+    }
 #else
 #if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
     if (m_pGSettings) {
@@ -901,7 +906,9 @@ void LogApplicationHelper::saveLastRerportTime(const QDateTime &date)
     qCDebug(logApp) << "Saving last report time:" << str;
 
 #ifdef DTKCORE_CLASS_DConfigFile
-    m_pDConfig->setValue(COREDUMP_REPORT_TIME, str);
+    if (m_pDConfig) {
+        m_pDConfig->setValue(COREDUMP_REPORT_TIME, str);
+    }
 #else
 #if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
     if (m_pGSettings)
@@ -916,7 +923,10 @@ int LogApplicationHelper::getMaxReportCoredump()
     QVariant value(MAX_COREDUMP_REPORT);
 
 #ifdef DTKCORE_CLASS_DConfigFile
-    value = m_pDConfig->value(COREDUMP_REPORT_MAX);
+    // m_pDConfig 可能为空（initCustomLog() 创建失败时置空），解引用前需判空
+    if (m_pDConfig) {
+        value = m_pDConfig->value(COREDUMP_REPORT_MAX);
+    }
 #else
 #if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
     if (m_pGSettings) {
