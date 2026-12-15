@@ -1,4 +1,6 @@
-<?xml version="1.0" ?><!DOCTYPE TS><TS version="2.1" language="pl">
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
+<TS version="2.1" language="pl">
 <context>
     <name>Action</name>
     <message>
@@ -499,6 +501,10 @@
  audit only administrators can view the audit log</source>
         <translation>Poziom bezpieczeństwa tego systemu: wysoki
  tylko administrator kontrolny może wyświetlić dziennik audytu</translation>
+    </message>
+    <message>
+        <source>Audit log is not exist.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
