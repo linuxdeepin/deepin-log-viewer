@@ -167,7 +167,7 @@
     <message>
         <location filename="../application/filtercontent.cpp" line="142"/>
         <source>Super critical</source>
-        <translation>Super kritisk</translation>
+        <translation>Mycket kritisk</translation>
     </message>
     <message>
         <location filename="../application/filtercontent.cpp" line="148"/>
@@ -182,17 +182,17 @@
     <message>
         <location filename="../application/filtercontent.cpp" line="213"/>
         <source>Discretionary Access Control</source>
-        <translation>Försiktigt tillgångscontroll</translation>
+        <translation>Diskretionär åtkomstkontroll</translation>
     </message>
     <message>
         <location filename="../application/filtercontent.cpp" line="214"/>
         <source>Mandatory access control</source>
-        <translation>Obligatorisk tillgångscontroll</translation>
+        <translation>Obligatorisk åtkomstkontroll</translation>
     </message>
     <message>
         <location filename="../application/filtercontent.cpp" line="215"/>
         <source>Remote</source>
-        <translation>Fjärrkontroll</translation>
+        <translation>Fjärråtkomst</translation>
     </message>
     <message>
         <location filename="../application/filtercontent.cpp" line="216"/>
