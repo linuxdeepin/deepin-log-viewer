@@ -395,3 +395,59 @@ TEST(LogApplicationHelper_appLogConfig_UT, LogApplicationHelper_appLogConfig_UT_
     EXPECT_TRUE(config.name.isEmpty());
     p->deleteLater();
 }
+
+// ---------------------------------------------------------------------------
+// DConfig null-pointer guard tests (commit dbe28b84)
+//
+// initCustomLog() may leave m_pDConfig null when DConfig metadata is missing
+// (minimal install / CI clean container).  getLastReportTime(),
+// saveLastRerportTime() and getMaxReportCoredump() must not dereference a
+// null m_pDConfig.  These tests force m_pDConfig to null (the test binary is
+// built with -fno-access-control so private members are reachable) and verify
+// each method degrades gracefully instead of crashing.
+// ---------------------------------------------------------------------------
+
+#ifdef DTKCORE_CLASS_DConfigFile
+
+TEST(LogApplicationHelper_getLastReportTime_UT, LogApplicationHelper_getLastReportTime_NullDConfig_UT)
+{
+    LogApplicationHelper *p = new LogApplicationHelper(nullptr);
+    ASSERT_NE(p, nullptr);
+    p->m_pDConfig = nullptr;
+    QDateTime result = p->getLastReportTime();
+    EXPECT_FALSE(result.isValid());
+    p->deleteLater();
+}
+
+TEST(LogApplicationHelper_getMaxReportCoredump_UT, LogApplicationHelper_getMaxReportCoredump_NullDConfig_UT)
+{
+    LogApplicationHelper *p = new LogApplicationHelper(nullptr);
+    ASSERT_NE(p, nullptr);
+    p->m_pDConfig = nullptr;
+    int result = p->getMaxReportCoredump();
+    EXPECT_EQ(result, 50);
+    p->deleteLater();
+}
+
+TEST(LogApplicationHelper_saveLastRerportTime_UT, LogApplicationHelper_saveLastRerportTime_NullDConfig_UT)
+{
+    LogApplicationHelper *p = new LogApplicationHelper(nullptr);
+    ASSERT_NE(p, nullptr);
+    p->m_pDConfig = nullptr;
+    QDateTime dt = QDateTime::currentDateTime();
+    p->saveLastRerportTime(dt);
+    SUCCEED();
+    p->deleteLater();
+}
+
+TEST(LogApplicationHelper_initCustomLog_UT, LogApplicationHelper_initCustomLog_NullDConfigRecreate_UT)
+{
+    LogApplicationHelper *p = new LogApplicationHelper(nullptr);
+    ASSERT_NE(p, nullptr);
+    p->m_pDConfig = nullptr;
+    p->initCustomLog();
+    SUCCEED();
+    p->deleteLater();
+}
+
+#endif // DTKCORE_CLASS_DConfigFile
