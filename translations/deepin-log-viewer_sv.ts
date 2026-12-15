@@ -781,7 +781,7 @@
         <location filename="../application/loglistview.cpp" line="298"/>
         <location filename="../application/loglistview.cpp" line="302"/>
         <source>Boot-Shutdown Event</source>
-        <translation>Start-avstängningshändelse</translation>
+        <translation>Start- och avstängningshändelse</translation>
     </message>
     <message>
         <location filename="../application/loglistview.cpp" line="230"/>
@@ -879,7 +879,7 @@
     <message>
         <location filename="../application/main.cpp" line="70"/>
         <source>Export logs of specified self-developed applications</source>
-        <translation>Exportera loggar från angivna självutvecklade program</translation>
+        <translation>Exportera loggar från angivna egenutvecklade program</translation>
     </message>
     <message>
         <location filename="../application/main.cpp" line="70"/>
@@ -929,7 +929,7 @@
     <message>
         <location filename="../application/main.cpp" line="75"/>
         <source>Export logs based on keywords search results</source>
-        <translation>Exportera loggar utifrån sökresultat från nyckelord</translation>
+        <translation>Exportera loggar utifrån sökresultat för nyckelord</translation>
     </message>
     <message>
         <location filename="../application/main.cpp" line="75"/>
