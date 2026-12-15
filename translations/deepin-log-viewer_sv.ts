@@ -106,7 +106,7 @@
     <message>
         <location filename="../application/filtercontent.cpp" line="121"/>
         <source>Emergency</source>
-        <translation>Nöd</translation>
+        <translation>Akut</translation>
     </message>
     <message>
         <location filename="../application/filtercontent.cpp" line="122"/>
@@ -167,7 +167,7 @@
     <message>
         <location filename="../application/filtercontent.cpp" line="142"/>
         <source>Super critical</source>
-        <translation>Super kritisk</translation>
+        <translation>Mycket kritisk</translation>
     </message>
     <message>
         <location filename="../application/filtercontent.cpp" line="148"/>
@@ -182,17 +182,17 @@
     <message>
         <location filename="../application/filtercontent.cpp" line="213"/>
         <source>Discretionary Access Control</source>
-        <translation>Försiktigt tillgångscontroll</translation>
+        <translation>Diskretionär åtkomstkontroll</translation>
     </message>
     <message>
         <location filename="../application/filtercontent.cpp" line="214"/>
         <source>Mandatory access control</source>
-        <translation>Obligatorisk tillgångscontroll</translation>
+        <translation>Obligatorisk åtkomstkontroll</translation>
     </message>
     <message>
         <location filename="../application/filtercontent.cpp" line="215"/>
         <source>Remote</source>
-        <translation>Fjärrkontroll</translation>
+        <translation>Fjärråtkomst</translation>
     </message>
     <message>
         <location filename="../application/filtercontent.cpp" line="216"/>
@@ -247,9 +247,7 @@
         <location filename="../application/logbackend.cpp" line="2107"/>
         <location filename="../application/logcollectormain.cpp" line="367"/>
         <source>The export directory is not available. Please choose another directory for the export operation.</source>
-        <translation>&gt;-
- Utexpedieringsmappen är inte tillgänglig. Vänligen välj en annan mapp för
- utexpedieringsåtgärden.</translation>
+        <translation>Exportmappen är inte tillgänglig. Välj en annan mapp för exporten.</translation>
     </message>
 </context>
 <context>
@@ -328,7 +326,7 @@
     <message>
         <location filename="../application/filtercontent.cpp" line="208"/>
         <source>Audit Type:</source>
-        <translation>Audit-typ:</translation>
+        <translation>Granskningstyp:</translation>
     </message>
     <message>
         <location filename="../application/filtercontent.cpp" line="155"/>
@@ -405,7 +403,7 @@
         <location filename="../application/logauththread.cpp" line="100"/>
         <location filename="../application/logexportthread.cpp" line="4007"/>
         <source>Emergency</source>
-        <translation>Nöd</translation>
+        <translation>Akut</translation>
     </message>
     <message>
         <location filename="../application/displaycontent.cpp" line="209"/>
@@ -449,7 +447,7 @@
         <location filename="../application/displaycontent.cpp" line="226"/>
         <location filename="../application/logauththread.cpp" line="92"/>
         <source>Super critical</source>
-        <translation>Super kritisk</translation>
+        <translation>Mycket kritisk</translation>
     </message>
 </context>
 <context>
@@ -457,7 +455,7 @@
     <message>
         <location filename="../application/logauththread.cpp" line="579"/>
         <source>Log file is empty</source>
-        <translation>Loggfiler är tomma</translation>
+        <translation>Loggfilen är tom</translation>
     </message>
 </context>
 <context>
@@ -707,7 +705,7 @@
         <location filename="../application/displaycontent.cpp" line="4181"/>
         <location filename="../application/logbackend.cpp" line="3097"/>
         <source>Core File</source>
-        <translation>Fila av core</translation>
+        <translation>Minnesdumpfil</translation>
     </message>
     <message>
         <location filename="../application/displaycontent.cpp" line="4182"/>
@@ -783,7 +781,7 @@
         <location filename="../application/loglistview.cpp" line="298"/>
         <location filename="../application/loglistview.cpp" line="302"/>
         <source>Boot-Shutdown Event</source>
-        <translation>Start-avstängningshändelse</translation>
+        <translation>Start- och avstängningshändelse</translation>
     </message>
     <message>
         <location filename="../application/loglistview.cpp" line="230"/>
@@ -827,7 +825,7 @@
     <message>
         <location filename="../application/displaycontent.cpp" line="132"/>
         <source>Unable to obtain crash information, please install systemd-coredump.</source>
-        <translation>Det går inte att få tillgång till kraschinformation, installera systemd-coredump.</translation>
+        <translation>Det går inte att hämta kraschinformation. Installera systemd-coredump.</translation>
     </message>
 </context>
 <context>
@@ -881,12 +879,12 @@
     <message>
         <location filename="../application/main.cpp" line="70"/>
         <source>Export logs of specified self-developed applications</source>
-        <translation>Exportera loggar från angivna självutvecklade program</translation>
+        <translation>Exportera loggar från angivna egenutvecklade program</translation>
     </message>
     <message>
         <location filename="../application/main.cpp" line="70"/>
         <source>SELF APPNAME</source>
-        <translation>SJÄLV APPNAME</translation>
+        <translation>EGET PROGRAMNAMN</translation>
     </message>
     <message>
         <location filename="../application/main.cpp" line="71"/>
@@ -901,7 +899,7 @@
     <message>
         <location filename="../application/main.cpp" line="72"/>
         <source>Export logs within a specified debug level</source>
-        <translation>Exportera loggar inom en angiven fel sökningsnivå</translation>
+        <translation>Exportera loggar inom en angiven felsökningsnivå</translation>
     </message>
     <message>
         <location filename="../application/main.cpp" line="72"/>
@@ -916,22 +914,22 @@
     <message>
         <location filename="../application/main.cpp" line="73"/>
         <source>Export boot(no-klu) logs within a specified status</source>
-        <translation>Exportera start(no-klu) loggar inom en angiven status</translation>
+        <translation>Exportera startloggar (no-klu) med angiven status</translation>
     </message>
     <message>
         <location filename="../application/main.cpp" line="74"/>
         <source>Export boot-shutdown-event or audit logs within a specified event type</source>
-        <translation>Exportera start-slut-händelse eller audit loggar inom en angiven händelsetyp</translation>
+        <translation>Exportera loggar över start- och avstängningshändelser eller granskningsloggar av angiven händelsetyp</translation>
     </message>
     <message>
         <location filename="../application/main.cpp" line="74"/>
         <source>EVENT TYPE</source>
-        <translation>HÄNDELSSTYP</translation>
+        <translation>HÄNDELSETYP</translation>
     </message>
     <message>
         <location filename="../application/main.cpp" line="75"/>
         <source>Export logs based on keywords search results</source>
-        <translation>Exportera loggar utifrån sökresultat från nyckelord</translation>
+        <translation>Exportera loggar utifrån sökresultat för nyckelord</translation>
     </message>
     <message>
         <location filename="../application/main.cpp" line="75"/>
@@ -941,12 +939,12 @@
     <message>
         <location filename="../application/main.cpp" line="77"/>
         <source>Report coredump informations.</source>
-        <translation>Rapportera informations om coredump.</translation>
+        <translation>Rapportera information om minnesdumpen.</translation>
     </message>
     <message>
         <location filename="../application/main.cpp" line="76"/>
         <source>Export logs based on app submodel</source>
-        <translation>Exportera loggar utifrån app-submodell</translation>
+        <translation>Exportera loggar efter programmets undermodul</translation>
     </message>
     <message>
         <location filename="../application/main.cpp" line="76"/>
