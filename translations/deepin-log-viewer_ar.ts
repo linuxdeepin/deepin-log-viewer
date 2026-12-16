@@ -9,7 +9,7 @@
     </message>
     <message>
         <source>Clear log</source>
-        <translation>سجل نظيف</translation>
+        <translation>مسح السجل</translation>
     </message>
     <message>
         <source>Refresh</source>
@@ -25,7 +25,7 @@
     </message>
     <message>
         <source>Confirm</source>
-        <translation>تؤكد</translation>
+        <translation>تأكيد</translation>
     </message>
 </context>
 <context>
@@ -112,42 +112,42 @@
     </message>
     <message>
         <source>Super critical</source>
-        <translation type="unfinished"></translation>
+        <translation>حرج جدا</translation>
     </message>
     <message>
         <source>Trace</source>
-        <translation type="unfinished"></translation>
+        <translation>تتبع</translation>
     </message>
     <message>
         <source>Identity authentication</source>
-        <translation type="unfinished"></translation>
+        <translation>تحديد الهوية</translation>
     </message>
     <message>
         <source>Discretionary Access Control</source>
-        <translation type="unfinished"></translation>
+        <translation>رقابة اختيارية على الوصول</translation>
     </message>
     <message>
         <source>Mandatory access control</source>
-        <translation type="unfinished"></translation>
+        <translation>رقابة إجبارية على الوصول</translation>
     </message>
     <message>
         <source>Remote</source>
-        <translation type="unfinished"></translation>
+        <translation>عن بُعد</translation>
     </message>
     <message>
         <source>Document audit</source>
-        <translation type="unfinished"></translation>
+        <translation>تدقيق المستندات</translation>
     </message>
     <message>
         <source>Other</source>
-        <translation type="unfinished"></translation>
+        <translation>أخرى</translation>
     </message>
 </context>
 <context>
     <name>DisplayContent</name>
     <message>
         <source>zip(*.zip)</source>
-        <translation type="unfinished"></translation>
+        <translation>اكسب (*.zip)</translation>
     </message>
     <message>
         <source>TEXT (*.txt);; Doc (*.doc);; Xls (*.xls);; Html (*.html)</source>
@@ -158,7 +158,7 @@
     <name>ExportDlg</name>
     <message>
         <source>Exporting...</source>
-        <translation type="unfinished"></translation>
+        <translation>التصدير...</translation>
     </message>
     <message>
         <source>Cancel</source>
@@ -169,15 +169,15 @@
     <name>ExportMessage</name>
     <message>
         <source>Export successful</source>
-        <translation type="unfinished"></translation>
+        <translation>تم التصدير بنجاح</translation>
     </message>
     <message>
         <source>Export failed</source>
-        <translation type="unfinished"></translation>
+        <translation>فشل التصدير</translation>
     </message>
     <message>
         <source>The export directory is not available. Please choose another directory for the export operation.</source>
-        <translation type="unfinished"></translation>
+        <translation>مسار التصدير غير متاح. يرجى اختيار مجلد آخر لعملية التصدير.</translation>
     </message>
 </context>
 <context>
@@ -195,7 +195,7 @@
     </message>
     <message>
         <source>Level:  </source>
-        <translation type="unfinished"></translation>
+        <translation>المستوى:</translation>
     </message>
     <message>
         <source>Status:</source>
@@ -235,15 +235,15 @@
     </message>
     <message>
         <source>Audit Type:</source>
-        <translation type="unfinished"></translation>
+        <translation>نوع التدقيق:</translation>
     </message>
     <message>
         <source>Application:</source>
-        <translation type="unfinished"></translation>
+        <translation>التطبيق:</translation>
     </message>
     <message>
         <source>Submodule:</source>
-        <translation type="unfinished"></translation>
+        <translation>الشبكة الفرعية:</translation>
     </message>
 </context>
 <context>
@@ -282,18 +282,18 @@
     </message>
     <message>
         <source>Trace</source>
-        <translation type="unfinished"></translation>
+        <translation>تتبع</translation>
     </message>
     <message>
         <source>Super critical</source>
-        <translation type="unfinished"></translation>
+        <translation>حرج جدا</translation>
     </message>
 </context>
 <context>
     <name>LogAuthThread</name>
     <message>
         <source>Log file is empty</source>
-        <translation type="unfinished"></translation>
+        <translation>ملف السجل فارغ</translation>
     </message>
 </context>
 <context>
@@ -394,31 +394,31 @@
     </message>
     <message>
         <source>File Name</source>
-        <translation type="unfinished"></translation>
+        <translation>اسم الملف</translation>
     </message>
     <message>
         <source>Time Modified</source>
-        <translation type="unfinished"></translation>
+        <translation>التاريخ والتعديل</translation>
     </message>
     <message>
         <source>SIG</source>
-        <translation type="unfinished"></translation>
+        <translation>SIG</translation>
     </message>
     <message>
         <source>EXE</source>
-        <translation type="unfinished"></translation>
+        <translation>EXE</translation>
     </message>
     <message>
         <source>Core File</source>
-        <translation type="unfinished"></translation>
+        <translation>ملف النواة</translation>
     </message>
     <message>
         <source>User Name </source>
-        <translation type="unfinished"></translation>
+        <translation>اسم المستخدم </translation>
     </message>
     <message>
         <source>Offset</source>
-        <translation type="unfinished"></translation>
+        <translation>التغيير</translation>
     </message>
 </context>
 <context>
@@ -448,7 +448,7 @@
     </message>
     <message>
         <source>Kwin Log</source>
-        <translation type="unfinished"></translation>
+        <translation>سجل Kwin</translation>
     </message>
     <message>
         <source>Xorg Log</source>
@@ -464,156 +464,157 @@
     </message>
     <message>
         <source>dnf Log</source>
-        <translation type="unfinished"></translation>
+        <translation>سجل dnf</translation>
     </message>
     <message>
         <source>Other Log</source>
-        <translation type="unfinished"></translation>
+        <translation>سجل آخر</translation>
     </message>
     <message>
         <source>Custom Log</source>
-        <translation type="unfinished"></translation>
+        <translation>سجل مخصص</translation>
     </message>
     <message>
         <source>Audit Log</source>
-        <translation type="unfinished"></translation>
+        <translation>سجل تدقيق</translation>
     </message>
     <message>
         <source>Coredump Log</source>
-        <translation type="unfinished"></translation>
+        <translation>سجل كوردمب</translation>
     </message>
 </context>
 <context>
     <name>Waring</name>
     <message>
         <source>Unable to obtain crash information, please install systemd-coredump.</source>
-        <translation type="unfinished"></translation>
+        <translation>لم يتمكّن الحصول على معلومات الانهيار، يرجى تثبيت systemd-coredump.</translation>
     </message>
 </context>
 <context>
     <name>Warning</name>
     <message>
         <source>You do not have permission to view it</source>
-        <translation type="unfinished"></translation>
+        <translation>ليس لديك إذن لمشاهدته</translation>
     </message>
     <message>
         <source>Security level for the current system: high
  audit only administrators can view the audit log</source>
-        <translation type="unfinished"></translation>
+        <translation>| - مستوى الأمان الحالي للنظام: مرتفع
+       يمكن لمسؤولي التدقيق فقط عرض سجل التدقيق</translation>
     </message>
     <message>
         <source>Audit log is not exist.</source>
-        <translation type="unfinished"></translation>
+        <translation> rejuven نسخة الرقابة لا توجد.</translation>
     </message>
 </context>
 <context>
     <name>main</name>
     <message>
         <source>Export logs to the specified path</source>
-        <translation type="unfinished"></translation>
+        <translation>تصدير السجلات إلى المسار المحدد</translation>
     </message>
     <message>
         <source>PATH</source>
-        <translation type="unfinished"></translation>
+        <translation>مسار</translation>
     </message>
     <message>
         <source>Export logs of specified types</source>
-        <translation type="unfinished"></translation>
+        <translation>تصدير السجلات من الأنواع المحددة</translation>
     </message>
     <message>
         <source>TYPE</source>
-        <translation type="unfinished"></translation>
+        <translation>النوع</translation>
     </message>
     <message>
         <source>Export logs of specified self-developed applications</source>
-        <translation type="unfinished"></translation>
+        <translation>تصدير السجلات من التطبيقات الذاتية التي تم تطويرها</translation>
     </message>
     <message>
         <source>SELF APPNAME</source>
-        <translation type="unfinished"></translation>
+        <translation>SELF APPNAME</translation>
     </message>
     <message>
         <source>Export logs within a specified time period</source>
-        <translation type="unfinished"></translation>
+        <translation>تصدير السجلات ضمن فترة زمنية محددة</translation>
     </message>
     <message>
         <source>PERIOD</source>
-        <translation type="unfinished"></translation>
+        <translation>الفترة</translation>
     </message>
     <message>
         <source>Export logs within a specified debug level</source>
-        <translation type="unfinished"></translation>
+        <translation>تصدير السجلات ضمن مستوى تصحيح محدد</translation>
     </message>
     <message>
         <source>LEVEL</source>
-        <translation type="unfinished"></translation>
+        <translation>المستوى</translation>
     </message>
     <message>
         <source>BOOT STATUS</source>
-        <translation type="unfinished"></translation>
+        <translation>حالة التشغيل</translation>
     </message>
     <message>
         <source>Export boot(no-klu) logs within a specified status</source>
-        <translation type="unfinished"></translation>
+        <translation>تصدير سجلات التشغيل (لا-klu) ضمن حالة محددة</translation>
     </message>
     <message>
         <source>Export boot-shutdown-event or audit logs within a specified event type</source>
-        <translation type="unfinished"></translation>
+        <translation>تصدير أحداث التشغيل والإيقاف أو السجلات المراقبة ضمن نوع حدث محدد</translation>
     </message>
     <message>
         <source>EVENT TYPE</source>
-        <translation type="unfinished"></translation>
+        <translation>نوع الحدث</translation>
     </message>
     <message>
         <source>Export logs based on keywords search results</source>
-        <translation type="unfinished"></translation>
+        <translation>تصدير السجلات بناءً على نتائج بحث الكلمات الرئيسية</translation>
     </message>
     <message>
         <source>KEY WORD</source>
-        <translation type="unfinished"></translation>
+        <translation>كلمة رئيسية</translation>
     </message>
     <message>
         <source>Report coredump informations.</source>
-        <translation type="unfinished"></translation>
+        <translation>إبلاغ معلومات تسرب الذاكرة المؤقتة</translation>
     </message>
     <message>
         <source>Export logs based on app submodel</source>
-        <translation type="unfinished"></translation>
+        <translation>تصدير السجلات بناءً على نموذج التطبيق الفرعي</translation>
     </message>
     <message>
         <source>SUBMODULE</source>
-        <translation type="unfinished"></translation>
+        <translation>وحدة فرعية</translation>
     </message>
 </context>
 <context>
     <name>titlebar</name>
     <message>
         <source>Refresh interval</source>
-        <translation type="unfinished"></translation>
+        <translation>فاصل التحديث</translation>
     </message>
     <message>
         <source>10 sec</source>
-        <translation type="unfinished"></translation>
+        <translation>10 ثوانٍ</translation>
     </message>
     <message>
         <source>1 min</source>
-        <translation type="unfinished"></translation>
+        <translation>1 دقيقة</translation>
     </message>
     <message>
         <source>5 min</source>
-        <translation type="unfinished"></translation>
+        <translation>5 دقائق</translation>
     </message>
     <message>
         <source>No refresh</source>
-        <translation type="unfinished"></translation>
+        <translation>لا تحديث</translation>
     </message>
     <message>
         <source>Export All</source>
-        <translation type="unfinished"></translation>
+        <translation>تصدير الكل</translation>
     </message>
     <message>
         <source>Refresh Now</source>
-        <translation type="unfinished"></translation>
+        <translation>تحديث الآن</translation>
     </message>
 </context>
 </TS>

@@ -418,7 +418,7 @@
     </message>
     <message>
         <source>Offset</source>
-        <translation type="unfinished"></translation>
+        <translation>Siirtymä</translation>
     </message>
 </context>
 <context>
@@ -504,7 +504,7 @@ Vain järjestelmänvalvojat voivat katsoa valvontalokia</translation>
     </message>
     <message>
         <source>Audit log is not exist.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tarkastuslokia ei ole.</translation>
     </message>
 </context>
 <context>
