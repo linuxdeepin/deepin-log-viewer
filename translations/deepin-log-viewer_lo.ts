@@ -5,615 +5,616 @@
     <name>Action</name>
     <message>
         <source>Display in file manager</source>
-        <translation type="unfinished"></translation>
+        <translation>ສະແດງໃນເຄື່ອງມືຈັດການເອກະ檔</translation>
     </message>
     <message>
         <source>Clear log</source>
-        <translation type="unfinished"></translation>
+        <translation>ລືບບັນທຶກ</translation>
     </message>
     <message>
         <source>Refresh</source>
-        <translation type="unfinished"></translation>
+        <translation>ອື່ນໆ</translation>
     </message>
     <message>
         <source>Are you sure you want to clear the log?</source>
-        <translation type="unfinished"></translation>
+        <translation>ທ່ານແນ່ໃຈວ່າຕ້ອງການລືບບັນທຶກບໍ?</translation>
     </message>
     <message>
         <source>Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>ຍົກເລີກ</translation>
     </message>
     <message>
         <source>Confirm</source>
-        <translation type="unfinished"></translation>
+        <translation>ຢືນຢັນ</translation>
     </message>
 </context>
 <context>
     <name>Button</name>
     <message>
         <source>All</source>
-        <translation type="unfinished"></translation>
+        <translation>ທັງໝົດ</translation>
     </message>
     <message>
         <source>Today</source>
-        <translation type="unfinished"></translation>
+        <translation>ມື້ນີ້</translation>
     </message>
     <message>
         <source>3 days</source>
-        <translation type="unfinished"></translation>
+        <translation>3 ເດີ່ນ</translation>
     </message>
     <message>
         <source>1 week</source>
-        <translation type="unfinished"></translation>
+        <translation>1 ມື້</translation>
     </message>
     <message>
         <source>1 month</source>
-        <translation type="unfinished"></translation>
+        <translation>1 ເດືອນ</translation>
     </message>
     <message>
         <source>3 months</source>
-        <translation type="unfinished"></translation>
+        <translation>3 ເດືອນ</translation>
     </message>
     <message>
         <source>Export</source>
         <comment>button</comment>
-        <translation type="unfinished"></translation>
+        <translation>ອອກແບບ</translation>
     </message>
 </context>
 <context>
     <name>ComboBox</name>
     <message>
         <source>All</source>
-        <translation type="unfinished"></translation>
+        <translation>ທັງໝົດ</translation>
     </message>
     <message>
         <source>Emergency</source>
-        <translation type="unfinished"></translation>
+        <translation>ອັນຕະລາຍ</translation>
     </message>
     <message>
         <source>Alert</source>
-        <translation type="unfinished"></translation>
+        <translation>ຄົບຮັບ</translation>
     </message>
     <message>
         <source>Critical</source>
-        <translation type="unfinished"></translation>
+        <translation>ຄຸ້ມຄອງ</translation>
     </message>
     <message>
         <source>Error</source>
-        <translation type="unfinished"></translation>
+        <translation>ຂໍ້ຜິດພາດ</translation>
     </message>
     <message>
         <source>Warning</source>
-        <translation type="unfinished"></translation>
+        <translation>ການເຕືອນ</translation>
     </message>
     <message>
         <source>Notice</source>
-        <translation type="unfinished"></translation>
+        <translation>ການແຈ້ງເຕືອນ</translation>
     </message>
     <message>
         <source>Info</source>
-        <translation type="unfinished"></translation>
+        <translation>ຂໍ້ມູນ</translation>
     </message>
     <message>
         <source>Debug</source>
-        <translation type="unfinished"></translation>
+        <translation>ການສອບສວນ</translation>
     </message>
     <message>
         <source>Login</source>
-        <translation type="unfinished"></translation>
+        <translation>ເຂົ້າສູ່ລະບົບ</translation>
     </message>
     <message>
         <source>Boot</source>
-        <translation type="unfinished"></translation>
+        <translation>ເລີ່ມຕົ້ນ</translation>
     </message>
     <message>
         <source>Shutdown</source>
-        <translation type="unfinished"></translation>
+        <translation>ປິດລະບົບ</translation>
     </message>
     <message>
         <source>Super critical</source>
-        <translation type="unfinished"></translation>
+        <translation>ອັນຕະລາຍທີ່ສຸດ</translation>
     </message>
     <message>
         <source>Trace</source>
-        <translation type="unfinished"></translation>
+        <translation>ການຕິດຕາມ</translation>
     </message>
     <message>
         <source>Identity authentication</source>
-        <translation type="unfinished"></translation>
+        <translation>ການຢືນຢັນຕົວຕົນ</translation>
     </message>
     <message>
         <source>Discretionary Access Control</source>
-        <translation type="unfinished"></translation>
+        <translation>ການຄຸ້ມຄອງການເຂົ້າເຖິງເຊື່ອມຕໍ່</translation>
     </message>
     <message>
         <source>Mandatory access control</source>
-        <translation type="unfinished"></translation>
+        <translation>ການຄຸ້ມຄອງການເຂົ້າເຖິງທີ່ບັງຄັບ</translation>
     </message>
     <message>
         <source>Remote</source>
-        <translation type="unfinished"></translation>
+        <translation>ລະບົບໄຼອິນໄຼ</translation>
     </message>
     <message>
         <source>Document audit</source>
-        <translation type="unfinished"></translation>
+        <translation>ໜັງສືການລາຍງານ</translation>
     </message>
     <message>
         <source>Other</source>
-        <translation type="unfinished"></translation>
+        <translation>ອື່ນໆ</translation>
     </message>
 </context>
 <context>
     <name>DisplayContent</name>
     <message>
         <source>zip(*.zip)</source>
-        <translation type="unfinished"></translation>
+        <translation>zip(*.zip)</translation>
     </message>
     <message>
         <source>TEXT (*.txt);; Doc (*.doc);; Xls (*.xls);; Html (*.html)</source>
-        <translation type="unfinished"></translation>
+        <translation>TEXT (*.txt);; Doc (*.doc);; Xls (*.xls);; Html (*.html)</translation>
     </message>
 </context>
 <context>
     <name>ExportDlg</name>
     <message>
         <source>Exporting...</source>
-        <translation type="unfinished"></translation>
+        <translation>ກຳລັງບັນທຶກ...</translation>
     </message>
     <message>
         <source>Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>ຍົກເລີກ</translation>
     </message>
 </context>
 <context>
     <name>ExportMessage</name>
     <message>
         <source>Export successful</source>
-        <translation type="unfinished"></translation>
+        <translation>ການບັນທຶກສຳເລັດ</translation>
     </message>
     <message>
         <source>Export failed</source>
-        <translation type="unfinished"></translation>
+        <translation>ການບັນທຶກບໍ່ສຳເລັດ</translation>
     </message>
     <message>
         <source>The export directory is not available. Please choose another directory for the export operation.</source>
-        <translation type="unfinished"></translation>
+        <translation>ເຊື່ອມຕໍ່ເຊື່ອມຕໍ່ບໍ່ມີ. ພໍ່ອໃຫ້ເລືອກເຊື່ອມຕໍ່ອື່ນໆ ສຳລັບການບັນທຶກ.</translation>
     </message>
 </context>
 <context>
     <name>File</name>
     <message>
         <source>Export File</source>
-        <translation type="unfinished"></translation>
+        <translation>ບັນທຶກໄຼ</translation>
     </message>
 </context>
 <context>
     <name>Label</name>
     <message>
         <source>Period:</source>
-        <translation type="unfinished"></translation>
+        <translation>ແຕ່ລະໄລຍະ:</translation>
     </message>
     <message>
         <source>Level:  </source>
-        <translation type="unfinished"></translation>
+        <translation>ລະດັບ: </translation>
     </message>
     <message>
         <source>Status:</source>
-        <translation type="unfinished"></translation>
+        <translation>ສະຖານະ:</translation>
     </message>
     <message>
         <source>Event Type:</source>
-        <translation type="unfinished"></translation>
+        <translation>ປະເພດການເກີດຂຶ້ນ:</translation>
     </message>
     <message>
         <source>User:</source>
-        <translation type="unfinished"></translation>
+        <translation>ຜູ້ໃຊ້:</translation>
     </message>
     <message>
         <source>PID:</source>
-        <translation type="unfinished"></translation>
+        <translation>PID:</translation>
     </message>
     <message>
         <source>Action:</source>
-        <translation type="unfinished"></translation>
+        <translation>ການປະຕິບັດ:</translation>
     </message>
     <message>
         <source>Username:</source>
-        <translation type="unfinished"></translation>
+        <translation>ຊື່ຜູ້ໃຊ້:</translation>
     </message>
     <message>
         <source>Boot record</source>
-        <translation type="unfinished"></translation>
+        <translation>ບັນທຶກການເລີ່ມຕົ້ນ</translation>
     </message>
     <message>
         <source>Shutdown record</source>
-        <translation type="unfinished"></translation>
+        <translation>ບັນທຶກການປິດ</translation>
     </message>
     <message>
         <source>Login record</source>
-        <translation type="unfinished"></translation>
+        <translation>ບັນທຶກການເຂົ້າສູ່ລະບົບ</translation>
     </message>
     <message>
         <source>Audit Type:</source>
-        <translation type="unfinished"></translation>
+        <translation>ປະເພດການລາຍງານ:</translation>
     </message>
     <message>
         <source>Application:</source>
-        <translation type="unfinished"></translation>
+        <translation>ໂປແກມ:</translation>
     </message>
     <message>
         <source>Submodule:</source>
-        <translation type="unfinished"></translation>
+        <translation>ໜ່ວຍຍ່ sub:</translation>
     </message>
 </context>
 <context>
     <name>Level</name>
     <message>
         <source>Warning</source>
-        <translation type="unfinished"></translation>
+        <translation>ການເຕືອນ</translation>
     </message>
     <message>
         <source>Debug</source>
-        <translation type="unfinished"></translation>
+        <translation>ການສອບສວນ</translation>
     </message>
     <message>
         <source>Info</source>
-        <translation type="unfinished"></translation>
+        <translation>ຂໍ້ມູນ</translation>
     </message>
     <message>
         <source>Error</source>
-        <translation type="unfinished"></translation>
+        <translation>ຂໍ້ຜິດພາດ</translation>
     </message>
     <message>
         <source>Emergency</source>
-        <translation type="unfinished"></translation>
+        <translation>ອັນຕະລາຍ</translation>
     </message>
     <message>
         <source>Alert</source>
-        <translation type="unfinished"></translation>
+        <translation>ຄົບຮັບ</translation>
     </message>
     <message>
         <source>Critical</source>
-        <translation type="unfinished"></translation>
+        <translation>ຄຸ້ມຄອງ</translation>
     </message>
     <message>
         <source>Notice</source>
-        <translation type="unfinished"></translation>
+        <translation>ການແຈ້ງເຕືອນ</translation>
     </message>
     <message>
         <source>Trace</source>
-        <translation type="unfinished"></translation>
+        <translation>ການຕິດຕາມ</translation>
     </message>
     <message>
         <source>Super critical</source>
-        <translation type="unfinished"></translation>
+        <translation>ອັນຕະລາຍທີ່ສຸດ</translation>
     </message>
 </context>
 <context>
     <name>LogAuthThread</name>
     <message>
         <source>Log file is empty</source>
-        <translation type="unfinished"></translation>
+        <translation>ເອກະ檔ບັນທຶກເປັນຄູ່ມືເປັນເສຍ</translation>
     </message>
 </context>
 <context>
     <name>Main</name>
     <message>
         <source>Log Viewer</source>
-        <translation type="unfinished"></translation>
+        <translation>ຜູ້ເບິ່ງບັນທຶກ</translation>
     </message>
     <message>
         <source>Log Viewer is a useful tool for viewing system logs.</source>
-        <translation type="unfinished"></translation>
+        <translation>ຜູ້ເບິ່ງບັນທຶກເປັນເຄື່ອງມືທີ່ມີຄວາມຊ່ວຍເຫື່ອນໃນການເບິ່ງບັນທຶກລະບົບ</translation>
     </message>
 </context>
 <context>
     <name>SearchBar</name>
     <message>
         <source>No search results</source>
-        <translation type="unfinished"></translation>
+        <translation>ບໍ່ມີຜົນໄດ້ຮັບການຄົ້ນຫາ</translation>
     </message>
     <message>
         <source>Search</source>
-        <translation type="unfinished"></translation>
+        <translation>ຄົ້ນຫາ</translation>
     </message>
 </context>
 <context>
     <name>Table</name>
     <message>
         <source>Level</source>
-        <translation type="unfinished"></translation>
+        <translation>ລະດັບ</translation>
     </message>
     <message>
         <source>Process</source>
-        <translation type="unfinished"></translation>
+        <translation>ການປະຕິບັດ</translation>
     </message>
     <message>
         <source>Date and Time</source>
-        <translation type="unfinished"></translation>
+        <translation>ວັນທີແລະເວລາ</translation>
     </message>
     <message>
         <source>Info</source>
-        <translation type="unfinished"></translation>
+        <translation>ຂໍ້ມູນ</translation>
     </message>
     <message>
         <source>User</source>
-        <translation type="unfinished"></translation>
+        <translation>ຜູ້ໃຊ້</translation>
     </message>
     <message>
         <source>PID</source>
-        <translation type="unfinished"></translation>
+        <translation>PID</translation>
     </message>
     <message>
         <source>Source</source>
-        <translation type="unfinished"></translation>
+        <translation>ບັນທຶກ</translation>
     </message>
     <message>
         <source>Action</source>
-        <translation type="unfinished"></translation>
+        <translation>ການດຳເນີນງານ</translation>
     </message>
     <message>
         <source>Status</source>
-        <translation type="unfinished"></translation>
+        <translation>ສະຖານະ</translation>
     </message>
     <message>
         <source>Event Type</source>
-        <translation type="unfinished"></translation>
+        <translation>ປະເພດການເຫື່ອນ</translation>
     </message>
     <message>
         <source>Username</source>
-        <translation type="unfinished"></translation>
+        <translation>ຊື່ຜູ້ໃຊ້</translation>
     </message>
     <message>
         <source>Level:</source>
-        <translation type="unfinished"></translation>
+        <translation>ລະດັບ:</translation>
     </message>
     <message>
         <source>Process:</source>
-        <translation type="unfinished"></translation>
+        <translation>ການປະຕິບັດ:</translation>
     </message>
     <message>
         <source>Date and Time:</source>
-        <translation type="unfinished"></translation>
+        <translation>ວັນທີແລະເວລາ:</translation>
     </message>
     <message>
         <source>Info:</source>
-        <translation type="unfinished"></translation>
+        <translation>ຂໍ້ມູນ:</translation>
     </message>
     <message>
         <source>Null</source>
-        <translation type="unfinished"></translation>
+        <translation>ບໍ່ມີ</translation>
     </message>
     <message>
         <source>User:</source>
-        <translation type="unfinished"></translation>
+        <translation>ຜູ້ໃຊ້:</translation>
     </message>
     <message>
         <source>PID:</source>
-        <translation type="unfinished"></translation>
+        <translation>PID:</translation>
     </message>
     <message>
         <source>File Name</source>
-        <translation type="unfinished"></translation>
+        <translation>ຊື່ເອກະ檔</translation>
     </message>
     <message>
         <source>Time Modified</source>
-        <translation type="unfinished"></translation>
+        <translation>ເວລາປັບແປງ</translation>
     </message>
     <message>
         <source>SIG</source>
-        <translation type="unfinished"></translation>
+        <translation>ສັນຍາລັກ</translation>
     </message>
     <message>
         <source>EXE</source>
-        <translation type="unfinished"></translation>
+        <translation>ອອບເຊີ</translation>
     </message>
     <message>
         <source>Core File</source>
-        <translation type="unfinished"></translation>
+        <translation>ໄຟລ໌ສະແດງສະເພາະ</translation>
     </message>
     <message>
         <source>User Name </source>
-        <translation type="unfinished"></translation>
+        <translation>ຊື່ຜູ້ໃຊ້</translation>
     </message>
     <message>
         <source>Offset</source>
-        <translation type="unfinished"></translation>
+        <translation>ຄ່າທີ່ປັບໄໝ</translation>
     </message>
 </context>
 <context>
     <name>Tbble</name>
     <message>
         <source>Date and Time</source>
-        <translation type="unfinished"></translation>
+        <translation>ວັນທີແລະເວລາ</translation>
     </message>
 </context>
 <context>
     <name>Tree</name>
     <message>
         <source>System Log</source>
-        <translation type="unfinished"></translation>
+        <translation>ບັນທຶກລະບົບ</translation>
     </message>
     <message>
         <source>Kernel Log</source>
-        <translation type="unfinished"></translation>
+        <translation>ບັນທຶກກົດລະບົບ</translation>
     </message>
     <message>
         <source>Boot Log</source>
-        <translation type="unfinished"></translation>
+        <translation>ບັນທຶກການເລີ່ມຕົ້ນ</translation>
     </message>
     <message>
         <source>dpkg Log</source>
-        <translation type="unfinished"></translation>
+        <translation>ບັນທຶກ dpkg</translation>
     </message>
     <message>
         <source>Kwin Log</source>
-        <translation type="unfinished"></translation>
+        <translation>ບັນທຶກ Kwin</translation>
     </message>
     <message>
         <source>Xorg Log</source>
-        <translation type="unfinished"></translation>
+        <translation>ບັນທຶກ Xorg</translation>
     </message>
     <message>
         <source>Application Log</source>
-        <translation type="unfinished"></translation>
+        <translation>ບັນທຶກອຸປະກອນ</translation>
     </message>
     <message>
         <source>Boot-Shutdown Event</source>
-        <translation type="unfinished"></translation>
+        <translation>ການເລີ່ມຕົ້ນ-ປິດລົງ</translation>
     </message>
     <message>
         <source>dnf Log</source>
-        <translation type="unfinished"></translation>
+        <translation>ບັນທຶກ dnf</translation>
     </message>
     <message>
         <source>Other Log</source>
-        <translation type="unfinished"></translation>
+        <translation>ບັນທຶກອື່ນໆ</translation>
     </message>
     <message>
         <source>Custom Log</source>
-        <translation type="unfinished"></translation>
+        <translation>ບັນທຶກເຄື່ອງໃຊ້ເອງ</translation>
     </message>
     <message>
         <source>Audit Log</source>
-        <translation type="unfinished"></translation>
+        <translation>ບັນທຶກການກວດສອບ</translation>
     </message>
     <message>
         <source>Coredump Log</source>
-        <translation type="unfinished"></translation>
+        <translation>ບັນທຶກການເກັບຂໍ້ມູນຂະຫຍາດ</translation>
     </message>
 </context>
 <context>
     <name>Waring</name>
     <message>
         <source>Unable to obtain crash information, please install systemd-coredump.</source>
-        <translation type="unfinished"></translation>
+        <translation>ບໍ່ສາມາດບັນທຶກຂໍ້ມູນຂະຫຍາດໄດ້, ກະລຸນາຕິດຕັ້ງ systemd-coredump.</translation>
     </message>
 </context>
 <context>
     <name>Warning</name>
     <message>
         <source>You do not have permission to view it</source>
-        <translation type="unfinished"></translation>
+        <translation>ທ່ານບໍ່ມີສິດທິໃນການເບິ່ງມັນ</translation>
     </message>
     <message>
         <source>Security level for the current system: high
  audit only administrators can view the audit log</source>
-        <translation type="unfinished"></translation>
+        <translation>ຂັ້ນຕອນຄວາມປອດໄພຂອງລະບົບປັດຈຸບັນ: ສູງ
+ບັນທຶກການກວດສອບພຽງແຕ່ຜູ້ດິນຟ້ານຈຶ່ງສາມາດເບິ່ງໄດ້</translation>
     </message>
     <message>
         <source>Audit log is not exist.</source>
-        <translation type="unfinished"></translation>
+        <translation>ບັນທຶກການກວດສອບບໍ່ມີຢູ່.</translation>
     </message>
 </context>
 <context>
     <name>main</name>
     <message>
         <source>Export logs to the specified path</source>
-        <translation type="unfinished"></translation>
+        <translation>ສຳເນົາບັນທຶກໄປຍຸດທະສາດທາງ</translation>
     </message>
     <message>
         <source>PATH</source>
-        <translation type="unfinished"></translation>
+        <translation>ທາງ</translation>
     </message>
     <message>
         <source>Export logs of specified types</source>
-        <translation type="unfinished"></translation>
+        <translation>ສຳເນົາບັນທຶກຂັ້ນຕອນທີ່ກ່ານ</translation>
     </message>
     <message>
         <source>TYPE</source>
-        <translation type="unfinished"></translation>
+        <translation>ປະເພດ</translation>
     </message>
     <message>
         <source>Export logs of specified self-developed applications</source>
-        <translation type="unfinished"></translation>
+        <translation>ສຳເນົາບັນທຶກຂັ້ນຕອນທີ່ກ່ານອຸປະກອນພັດທະນາເອງ</translation>
     </message>
     <message>
         <source>SELF APPNAME</source>
-        <translation type="unfinished"></translation>
+        <translation>ຊື່ອຸປະກອນເອງ</translation>
     </message>
     <message>
         <source>Export logs within a specified time period</source>
-        <translation type="unfinished"></translation>
+        <translation>ສຳເນົາບັນທຶກໃນເວລາທີ່ກ່ານ</translation>
     </message>
     <message>
         <source>PERIOD</source>
-        <translation type="unfinished"></translation>
+        <translation>ເວລາ</translation>
     </message>
     <message>
         <source>Export logs within a specified debug level</source>
-        <translation type="unfinished"></translation>
+        <translation>ອອກແບບບັນທຶກລາຍງານໃນລະດັບການເຄື່ອນໄຫວທີ່ກ່ຽວຂ້ອງ</translation>
     </message>
     <message>
         <source>LEVEL</source>
-        <translation type="unfinished"></translation>
+        <translation>ລະດັບ</translation>
     </message>
     <message>
         <source>BOOT STATUS</source>
-        <translation type="unfinished"></translation>
+        <translation>ສະຖານະການເລີ່ມຕົ້ນ</translation>
     </message>
     <message>
         <source>Export boot(no-klu) logs within a specified status</source>
-        <translation type="unfinished"></translation>
+        <translation>ອອກແບບບັນທຶກລາຍງານການເລີ່ມຕົ້ນ(ບໍ່ມີການກົດລົງ) ໃນສະຖານະທີ່ກ່ຽວຂ້ອງ</translation>
     </message>
     <message>
         <source>Export boot-shutdown-event or audit logs within a specified event type</source>
-        <translation type="unfinished"></translation>
+        <translation>ອອກແບບບັນທຶກລາຍງານການເລີ່ມຕົ້ນ-ປິດລົງ-ການກະກຽມຫຼືບັນທຶກການກວດສອບໃນປະເພດການເກີດຂຶ້ນທີ່ກ່ຽວຂ້ອງ</translation>
     </message>
     <message>
         <source>EVENT TYPE</source>
-        <translation type="unfinished"></translation>
+        <translation>ປະເພດການເກີດຂຶ້ນ</translation>
     </message>
     <message>
         <source>Export logs based on keywords search results</source>
-        <translation type="unfinished"></translation>
+        <translation>ອອກແບບບັນທຶກລາຍງານຕາມຜົນໄດ້ຮັບການຄົ້ນຫາຄື່ງສັນຍາລັກ</translation>
     </message>
     <message>
         <source>KEY WORD</source>
-        <translation type="unfinished"></translation>
+        <translation>ຄື່ງສັນຍາລັກ</translation>
     </message>
     <message>
         <source>Report coredump informations.</source>
-        <translation type="unfinished"></translation>
+        <translation>ລາຍງານຂໍ້ມູນການລົງທະບຽນເຊື່ອມຕໍ່.</translation>
     </message>
     <message>
         <source>Export logs based on app submodel</source>
-        <translation type="unfinished"></translation>
+        <translation>ອອກແບບບັນທຶກລາຍງານຕາມແບບລົງທະບຽນຂອງອັດຕະໂນມດ</translation>
     </message>
     <message>
         <source>SUBMODULE</source>
-        <translation type="unfinished"></translation>
+        <translation>ສ່ວນຍ່ອຍຂອງແບບລົງທະບຽນ</translation>
     </message>
 </context>
 <context>
     <name>titlebar</name>
     <message>
         <source>Refresh interval</source>
-        <translation type="unfinished"></translation>
+        <translation>ອັດຕາການປັບໃໝ</translation>
     </message>
     <message>
         <source>10 sec</source>
-        <translation type="unfinished"></translation>
+        <translation>10 ນັ້ນ</translation>
     </message>
     <message>
         <source>1 min</source>
-        <translation type="unfinished"></translation>
+        <translation>1 ນາທີ</translation>
     </message>
     <message>
         <source>5 min</source>
-        <translation type="unfinished"></translation>
+        <translation>5 ນາທີ</translation>
     </message>
     <message>
         <source>No refresh</source>
-        <translation type="unfinished"></translation>
+        <translation>ບໍ່ມີການປັບໃໝ</translation>
     </message>
     <message>
         <source>Export All</source>
-        <translation type="unfinished"></translation>
+        <translation>ອອກແບບທັງໝົດ</translation>
     </message>
     <message>
         <source>Refresh Now</source>
-        <translation type="unfinished"></translation>
+        <translation>ປັບໃໝໃນປັດຈຸບັນ</translation>
     </message>
 </context>
 </TS>

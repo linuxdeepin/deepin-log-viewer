@@ -504,7 +504,7 @@
     </message>
     <message>
         <source>Audit log is not exist.</source>
-        <translation type="unfinished"></translation>
+        <translation>Dziennik audytu nie istnieje</translation>
     </message>
 </context>
 <context>

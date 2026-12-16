@@ -503,7 +503,7 @@
     </message>
     <message>
         <source>Audit log is not exist.</source>
-        <translation type="unfinished"></translation>
+        <translation>ཞིབ་བཤེར་ཟིན་ཐོ་མེད།</translation>
     </message>
 </context>
 <context>
