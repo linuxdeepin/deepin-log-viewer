@@ -197,7 +197,7 @@
     <message>
         <location filename="../application/filtercontent.cpp" line="216"/>
         <source>Document audit</source>
-        <translation>Dokumentauditering</translation>
+        <translation>Dokumentgranskning</translation>
     </message>
     <message>
         <location filename="../application/filtercontent.cpp" line="217"/>
@@ -441,7 +441,7 @@
         <location filename="../application/displaycontent.cpp" line="220"/>
         <location filename="../application/logauththread.cpp" line="84"/>
         <source>Trace</source>
-        <translation>Spår</translation>
+        <translation>Spårning</translation>
     </message>
     <message>
         <location filename="../application/displaycontent.cpp" line="226"/>
