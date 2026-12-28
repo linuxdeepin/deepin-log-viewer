@@ -311,17 +311,17 @@
     <message>
         <location filename="../application/logdetailinfowidget.cpp" line="503"/>
         <source>Boot record</source>
-        <translation>Startlog</translation>
+        <translation>Startpost</translation>
     </message>
     <message>
         <location filename="../application/logdetailinfowidget.cpp" line="505"/>
         <source>Shutdown record</source>
-        <translation>Avslutningslog</translation>
+        <translation>Avstängningspost</translation>
     </message>
     <message>
         <location filename="../application/logdetailinfowidget.cpp" line="508"/>
         <source>Login record</source>
-        <translation>Inloggningslog</translation>
+        <translation>Inloggningspost</translation>
     </message>
     <message>
         <location filename="../application/filtercontent.cpp" line="208"/>
@@ -811,7 +811,7 @@
         <location filename="../application/loglistview.cpp" line="321"/>
         <location filename="../application/loglistview.cpp" line="323"/>
         <source>Audit Log</source>
-        <translation>Auditlogg</translation>
+        <translation>Granskningslogg</translation>
     </message>
     <message>
         <location filename="../application/loglistview.cpp" line="286"/>
@@ -846,7 +846,7 @@
     <message>
         <location filename="../application/displaycontent.cpp" line="3512"/>
         <source>Audit log is not exist.</source>
-        <translation>Auditlogg finns inte.</translation>
+        <translation>Granskningsloggen finns inte.</translation>
     </message>
     <message>
         <location filename="../application/displaycontent.cpp" line="3514"/>
