@@ -274,7 +274,7 @@
         <location filename="../application/filtercontent.cpp" line="135"/>
         <location filename="../application/filtercontent.cpp" line="136"/>
         <source>Level:  </source>
-        <translation>Nivå: </translation>
+        <translation>Nivå:  </translation>
     </message>
     <message>
         <location filename="../application/filtercontent.cpp" line="180"/>
