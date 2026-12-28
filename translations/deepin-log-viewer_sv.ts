@@ -464,12 +464,12 @@
         <location filename="../application/main.cpp" line="343"/>
         <location filename="../application/main.cpp" line="344"/>
         <source>Log Viewer</source>
-        <translation>Log Viewer</translation>
+        <translation>Loggvisare</translation>
     </message>
     <message>
         <location filename="../application/main.cpp" line="346"/>
         <source>Log Viewer is a useful tool for viewing system logs.</source>
-        <translation>Loggvisaren är ett användbart verktyg för att visa systemloggar.</translation>
+        <translation>Loggvisaren visar systemloggar.</translation>
     </message>
 </context>
 <context>
@@ -711,7 +711,7 @@
         <location filename="../application/displaycontent.cpp" line="4182"/>
         <location filename="../application/logbackend.cpp" line="3098"/>
         <source>User Name </source>
-        <translation>Namn på användare </translation>
+        <translation>Användarnamn </translation>
     </message>
     <message>
         <location filename="../application/displaycontent.cpp" line="1058"/>
@@ -817,7 +817,7 @@
         <location filename="../application/loglistview.cpp" line="286"/>
         <location filename="../application/loglistview.cpp" line="288"/>
         <source>Coredump Log</source>
-        <translation>Coredump-logg</translation>
+        <translation>Minnesdumplogg</translation>
     </message>
 </context>
 <context>
@@ -899,7 +899,7 @@
     <message>
         <location filename="../application/main.cpp" line="72"/>
         <source>Export logs within a specified debug level</source>
-        <translation>Exportera loggar inom en angiven felsökningsnivå</translation>
+        <translation>Exportera loggar på angiven felsökningsnivå</translation>
     </message>
     <message>
         <location filename="../application/main.cpp" line="72"/>
