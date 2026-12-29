@@ -106,12 +106,12 @@
     <message>
         <location filename="../application/filtercontent.cpp" line="121"/>
         <source>Emergency</source>
-        <translation>Akut</translation>
+        <translation>Nödläge</translation>
     </message>
     <message>
         <location filename="../application/filtercontent.cpp" line="122"/>
         <source>Alert</source>
-        <translation>Varning</translation>
+        <translation>Larm</translation>
     </message>
     <message>
         <location filename="../application/filtercontent.cpp" line="123"/>
@@ -147,7 +147,7 @@
         <location filename="../application/filtercontent.cpp" line="128"/>
         <location filename="../application/filtercontent.cpp" line="147"/>
         <source>Debug</source>
-        <translation>Debug</translation>
+        <translation>Felsökning</translation>
     </message>
     <message>
         <location filename="../application/filtercontent.cpp" line="198"/>
@@ -162,7 +162,7 @@
     <message>
         <location filename="../application/filtercontent.cpp" line="200"/>
         <source>Shutdown</source>
-        <translation>Stängning</translation>
+        <translation>Avstängning</translation>
     </message>
     <message>
         <location filename="../application/filtercontent.cpp" line="142"/>
@@ -367,7 +367,7 @@
         <location filename="../application/logauththread.cpp" line="107"/>
         <location filename="../application/logexportthread.cpp" line="4014"/>
         <source>Debug</source>
-        <translation>Debug</translation>
+        <translation>Felsökning</translation>
     </message>
     <message>
         <location filename="../application/displaycontent.cpp" line="203"/>
@@ -403,7 +403,7 @@
         <location filename="../application/logauththread.cpp" line="100"/>
         <location filename="../application/logexportthread.cpp" line="4007"/>
         <source>Emergency</source>
-        <translation>Akut</translation>
+        <translation>Nödläge</translation>
     </message>
     <message>
         <location filename="../application/displaycontent.cpp" line="209"/>
@@ -413,7 +413,7 @@
         <location filename="../application/logauththread.cpp" line="101"/>
         <location filename="../application/logexportthread.cpp" line="4008"/>
         <source>Alert</source>
-        <translation>Avisering</translation>
+        <translation>Larm</translation>
     </message>
     <message>
         <location filename="../application/displaycontent.cpp" line="210"/>
@@ -899,7 +899,7 @@
     <message>
         <location filename="../application/main.cpp" line="72"/>
         <source>Export logs within a specified debug level</source>
-        <translation>Exportera loggar på angiven felsökningsnivå</translation>
+        <translation>Exportera loggar med angiven felsökningsnivå</translation>
     </message>
     <message>
         <location filename="../application/main.cpp" line="72"/>
@@ -977,7 +977,7 @@
     <message>
         <location filename="../application/logcollectormain.cpp" line="204"/>
         <source>No refresh</source>
-        <translation>Ingen uppdatering</translation>
+        <translation>Ingen automatisk uppdatering</translation>
     </message>
     <message>
         <location filename="../application/logcollectormain.cpp" line="232"/>
