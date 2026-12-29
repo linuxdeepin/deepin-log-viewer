@@ -162,7 +162,7 @@
     <message>
         <location filename="../application/filtercontent.cpp" line="200"/>
         <source>Shutdown</source>
-        <translation>Stäng ner</translation>
+        <translation>Stängning</translation>
     </message>
     <message>
         <location filename="../application/filtercontent.cpp" line="142"/>
@@ -256,7 +256,7 @@
         <location filename="../application/displaycontent.cpp" line="1882"/>
         <location filename="../application/displaycontent.cpp" line="1888"/>
         <source>Export File</source>
-        <translation>Exportera fil</translation>
+        <translation>Exportfil</translation>
     </message>
 </context>
 <context>
@@ -326,7 +326,7 @@
     <message>
         <location filename="../application/filtercontent.cpp" line="208"/>
         <source>Audit Type:</source>
-        <translation>Granskningstyp:</translation>
+        <translation>Typ av granskning:</translation>
     </message>
     <message>
         <location filename="../application/filtercontent.cpp" line="155"/>
@@ -413,7 +413,7 @@
         <location filename="../application/logauththread.cpp" line="101"/>
         <location filename="../application/logexportthread.cpp" line="4008"/>
         <source>Alert</source>
-        <translation>Varning</translation>
+        <translation>Avisering</translation>
     </message>
     <message>
         <location filename="../application/displaycontent.cpp" line="210"/>
