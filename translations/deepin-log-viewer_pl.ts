@@ -1,6 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!DOCTYPE TS>
-<TS version="2.1" language="pl">
+<?xml version="1.0" ?><!DOCTYPE TS><TS version="2.1" language="pl">
 <context>
     <name>Action</name>
     <message>
@@ -136,7 +134,7 @@
     <message>
         <location filename="../application/filtercontent.cpp" line="126"/>
         <source>Notice</source>
-        <translation>Ogłoszenie</translation>
+        <translation>Powiadomienie</translation>
     </message>
     <message>
         <location filename="../application/filtercontent.cpp" line="127"/>
@@ -174,7 +172,7 @@
     <message>
         <location filename="../application/filtercontent.cpp" line="148"/>
         <source>Trace</source>
-        <translation>Ślad</translation>
+        <translation>Śledzenie</translation>
     </message>
     <message>
         <location filename="../application/filtercontent.cpp" line="212"/>
@@ -437,13 +435,13 @@
         <location filename="../application/logauththread.cpp" line="105"/>
         <location filename="../application/logexportthread.cpp" line="4012"/>
         <source>Notice</source>
-        <translation>Ogłoszenie</translation>
+        <translation>Powiadomienie</translation>
     </message>
     <message>
         <location filename="../application/displaycontent.cpp" line="220"/>
         <location filename="../application/logauththread.cpp" line="84"/>
         <source>Trace</source>
-        <translation>Ślad</translation>
+        <translation>Śledzenie</translation>
     </message>
     <message>
         <location filename="../application/displaycontent.cpp" line="226"/>
@@ -466,12 +464,12 @@
         <location filename="../application/main.cpp" line="343"/>
         <location filename="../application/main.cpp" line="344"/>
         <source>Log Viewer</source>
-        <translation>Przeglądarka dziennika</translation>
+        <translation>Przeglądarka dzienników</translation>
     </message>
     <message>
         <location filename="../application/main.cpp" line="346"/>
         <source>Log Viewer is a useful tool for viewing system logs.</source>
-        <translation>Przeglądarka dziennika to przydatne narzędzie do przeglądania dzienników systemowych.</translation>
+        <translation>Przeglądarka dzienników to przydatne narzędzie do przeglądania dzienników systemowych.</translation>
     </message>
 </context>
 <context>
@@ -792,16 +790,16 @@
         <translation>Dziennik dnf</translation>
     </message>
     <message>
-        <location filename="../application/loglistview.cpp" line="311"/>
-        <location filename="../application/loglistview.cpp" line="313"/>
-        <source>Auth Log</source>
-        <translation>Log autoryzacyjny</translation>
-    </message>
-    <message>
         <location filename="../application/loglistview.cpp" line="331"/>
         <location filename="../application/loglistview.cpp" line="333"/>
         <source>Other Log</source>
         <translation>Inne dzienniki</translation>
+    </message>
+    <message>
+        <location filename="../application/loglistview.cpp" line="311"/>
+        <location filename="../application/loglistview.cpp" line="313"/>
+        <source>Auth Log</source>
+        <translation>Dziennik uwierzytelnienia</translation>
     </message>
     <message>
         <location filename="../application/loglistview.cpp" line="360"/>
@@ -848,12 +846,12 @@
     <message>
         <location filename="../application/displaycontent.cpp" line="3512"/>
         <source>Audit log is not exist.</source>
-        <translation>Dziennik audytu nie istnieje</translation>
+        <translation>Dziennik audytu nie istnieje.</translation>
     </message>
     <message>
         <location filename="../application/displaycontent.cpp" line="3514"/>
         <source>Auth log is not exist.</source>
-        <translation>Log autoryzacyjny nie istnieje.</translation>
+        <translation>Dziennik uwierzytelnienia nie istnieje.</translation>
     </message>
 </context>
 <context>

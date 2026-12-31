@@ -106,12 +106,12 @@
     <message>
         <location filename="../application/filtercontent.cpp" line="121"/>
         <source>Emergency</source>
-        <translation>Akut</translation>
+        <translation>Nödläge</translation>
     </message>
     <message>
         <location filename="../application/filtercontent.cpp" line="122"/>
         <source>Alert</source>
-        <translation>Varning</translation>
+        <translation>Larm</translation>
     </message>
     <message>
         <location filename="../application/filtercontent.cpp" line="123"/>
@@ -147,7 +147,7 @@
         <location filename="../application/filtercontent.cpp" line="128"/>
         <location filename="../application/filtercontent.cpp" line="147"/>
         <source>Debug</source>
-        <translation>Debug</translation>
+        <translation>Felsökning</translation>
     </message>
     <message>
         <location filename="../application/filtercontent.cpp" line="198"/>
@@ -162,7 +162,7 @@
     <message>
         <location filename="../application/filtercontent.cpp" line="200"/>
         <source>Shutdown</source>
-        <translation>Stäng ner</translation>
+        <translation>Avstängning</translation>
     </message>
     <message>
         <location filename="../application/filtercontent.cpp" line="142"/>
@@ -256,7 +256,7 @@
         <location filename="../application/displaycontent.cpp" line="1882"/>
         <location filename="../application/displaycontent.cpp" line="1888"/>
         <source>Export File</source>
-        <translation>Exportera fil</translation>
+        <translation>Exportfil</translation>
     </message>
 </context>
 <context>
@@ -274,7 +274,7 @@
         <location filename="../application/filtercontent.cpp" line="135"/>
         <location filename="../application/filtercontent.cpp" line="136"/>
         <source>Level:  </source>
-        <translation>Nivå: </translation>
+        <translation>Nivå:  </translation>
     </message>
     <message>
         <location filename="../application/filtercontent.cpp" line="180"/>
@@ -311,22 +311,22 @@
     <message>
         <location filename="../application/logdetailinfowidget.cpp" line="503"/>
         <source>Boot record</source>
-        <translation>Startlog</translation>
+        <translation>Startpost</translation>
     </message>
     <message>
         <location filename="../application/logdetailinfowidget.cpp" line="505"/>
         <source>Shutdown record</source>
-        <translation>Avslutningslog</translation>
+        <translation>Avstängningspost</translation>
     </message>
     <message>
         <location filename="../application/logdetailinfowidget.cpp" line="508"/>
         <source>Login record</source>
-        <translation>Inloggningslog</translation>
+        <translation>Inloggningspost</translation>
     </message>
     <message>
         <location filename="../application/filtercontent.cpp" line="208"/>
         <source>Audit Type:</source>
-        <translation>Granskningstyp:</translation>
+        <translation>Typ av granskning:</translation>
     </message>
     <message>
         <location filename="../application/filtercontent.cpp" line="155"/>
@@ -367,7 +367,7 @@
         <location filename="../application/logauththread.cpp" line="107"/>
         <location filename="../application/logexportthread.cpp" line="4014"/>
         <source>Debug</source>
-        <translation>Debug</translation>
+        <translation>Felsökning</translation>
     </message>
     <message>
         <location filename="../application/displaycontent.cpp" line="203"/>
@@ -403,7 +403,7 @@
         <location filename="../application/logauththread.cpp" line="100"/>
         <location filename="../application/logexportthread.cpp" line="4007"/>
         <source>Emergency</source>
-        <translation>Akut</translation>
+        <translation>Nödläge</translation>
     </message>
     <message>
         <location filename="../application/displaycontent.cpp" line="209"/>
@@ -413,7 +413,7 @@
         <location filename="../application/logauththread.cpp" line="101"/>
         <location filename="../application/logexportthread.cpp" line="4008"/>
         <source>Alert</source>
-        <translation>Varning</translation>
+        <translation>Larm</translation>
     </message>
     <message>
         <location filename="../application/displaycontent.cpp" line="210"/>
@@ -464,12 +464,12 @@
         <location filename="../application/main.cpp" line="343"/>
         <location filename="../application/main.cpp" line="344"/>
         <source>Log Viewer</source>
-        <translation>Log Viewer</translation>
+        <translation>Loggvisare</translation>
     </message>
     <message>
         <location filename="../application/main.cpp" line="346"/>
         <source>Log Viewer is a useful tool for viewing system logs.</source>
-        <translation>Loggvisaren är ett användbart verktyg för att visa systemloggar.</translation>
+        <translation>Loggvisaren visar systemloggar.</translation>
     </message>
 </context>
 <context>
@@ -711,7 +711,7 @@
         <location filename="../application/displaycontent.cpp" line="4182"/>
         <location filename="../application/logbackend.cpp" line="3098"/>
         <source>User Name </source>
-        <translation>Namn på användare </translation>
+        <translation>Användarnamn </translation>
     </message>
     <message>
         <location filename="../application/displaycontent.cpp" line="1058"/>
@@ -811,13 +811,13 @@
         <location filename="../application/loglistview.cpp" line="321"/>
         <location filename="../application/loglistview.cpp" line="323"/>
         <source>Audit Log</source>
-        <translation>Auditlogg</translation>
+        <translation>Granskningslogg</translation>
     </message>
     <message>
         <location filename="../application/loglistview.cpp" line="286"/>
         <location filename="../application/loglistview.cpp" line="288"/>
         <source>Coredump Log</source>
-        <translation>Coredump-logg</translation>
+        <translation>Minnesdumplogg</translation>
     </message>
 </context>
 <context>
@@ -846,7 +846,7 @@
     <message>
         <location filename="../application/displaycontent.cpp" line="3512"/>
         <source>Audit log is not exist.</source>
-        <translation>Auditlogg finns inte.</translation>
+        <translation>Granskningsloggen finns inte.</translation>
     </message>
     <message>
         <location filename="../application/displaycontent.cpp" line="3514"/>
@@ -899,7 +899,7 @@
     <message>
         <location filename="../application/main.cpp" line="72"/>
         <source>Export logs within a specified debug level</source>
-        <translation>Exportera loggar inom en angiven felsökningsnivå</translation>
+        <translation>Exportera loggar med angiven felsökningsnivå</translation>
     </message>
     <message>
         <location filename="../application/main.cpp" line="72"/>
@@ -977,7 +977,7 @@
     <message>
         <location filename="../application/logcollectormain.cpp" line="204"/>
         <source>No refresh</source>
-        <translation>Ingen uppdatering</translation>
+        <translation>Ingen automatisk uppdatering</translation>
     </message>
     <message>
         <location filename="../application/logcollectormain.cpp" line="232"/>
